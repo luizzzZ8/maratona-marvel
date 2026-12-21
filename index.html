@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Maratona Marvel em ordem cronológica</title>
+<style>
+:root{--bg:#f3f5fb;--card:#fff;--tx:#17203a;--mu:#5d6782;--sim:#14875a;--nao:#c42f45;--duv:#b57a00;color-scheme:light dark}
+@media(prefers-color-scheme:dark){:root{--bg:#10162a;--card:#1b2340;--tx:#eef1fb;--mu:#a5aecb}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.4 "Trebuchet MS",system-ui,sans-serif}
+header,main{max-width:1000px;margin:auto;padding:16px}
+h1{font:900 clamp(1.8rem,6vw,3.2rem)/1 "Arial Black",Impact,sans-serif;margin:8px 0}
+#topo{position:sticky;top:0;background:var(--bg);z-index:2;padding:8px 0}
+#barra{display:flex;height:16px;background:#8884;border-radius:8px;overflow:hidden}
+#resumo{margin:8px 0 0;font-weight:bold}
+main{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px}
+article{background:var(--card);border-radius:10px;overflow:hidden;border-bottom:6px solid transparent;display:flex;flex-direction:column}
+article[data-s=sim]{border-color:var(--sim)}article[data-s=nao]{border-color:var(--nao)}article[data-s=duv]{border-color:var(--duv)}
+label{aspect-ratio:2/3;display:grid;place-items:center;text-align:center;cursor:pointer;background:#8882;color:var(--mu);position:relative;overflow:hidden}
+label b{display:block;font:900 4rem/1 "Arial Black",Impact,sans-serif}
+label img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+label input{position:absolute;opacity:0;width:1px}
+label:focus-within{outline:3px solid var(--tx);outline-offset:-3px}
+h2{font-size:1rem;margin:10px;flex:1}
+.op{display:flex;gap:4px;padding:0 8px 8px}
+button{flex:1;font:inherit;font-size:.78rem;padding:8px 2px;border:1px solid #8886;border-radius:6px;background:none;color:inherit;cursor:pointer}
+button[aria-pressed=true]{color:#fff;border-color:transparent;background:var(--c)}
+.capa{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:12px;color:#fff;background:radial-gradient(circle at 50% 45%,hsl(var(--h) 70% 48%),hsl(var(--h) 65% 14%))}
+.capa i{font-style:normal;font-size:5rem}.capa b{font-size:2.2rem}
+.busca{color:inherit;margin:0 10px 10px;font-size:.85rem}
+</style>
+</head>
+<body>
+<header>
+<h1>Maratona Marvel</h1>
+<p>40 filmes na ordem da história. Marque cada um. Toque em uma capa se quiser trocar por uma imagem do seu aparelho.</p>
+<p><input id="chave" type="password" placeholder="Chave da API do TMDB" aria-label="Chave da API do TMDB"> <button id="carregar" style="flex:none;padding:8px 12px">Carregar pôsteres</button> <span id="aviso" aria-live="polite"></span></p>
+<div id="topo"><div id="barra"></div><p id="resumo" aria-live="polite"></p></div>
+</header>
+<main id="lista"></main>
+<footer style="max-width:1000px;margin:auto;padding:16px;font-size:.85rem">Dados e pôsteres: TMDB. This product uses the TMDB API but is not endorsed or certified by TMDB.</footer>
+<script>
+const F=`Capitão América: O Primeiro Vingador|Capitã Marvel|Homem de Ferro|Homem de Ferro 2|O Incrível Hulk|Thor|Os Vingadores|Thor: O Mundo Sombrio|Homem de Ferro 3|Capitão América: O Soldado Invernal|Guardiões da Galáxia|Guardiões da Galáxia Vol. 2|Vingadores: Era de Ultron|Homem-Formiga|Capitão América: Guerra Civil|Viúva Negra|Pantera Negra|Homem-Aranha: De Volta ao Lar|Doutor Estranho|Thor: Ragnarok|Homem-Formiga e a Vespa|Vingadores: Guerra Infinita|Vingadores: Ultimato|Homem-Aranha: Longe de Casa|Shang-Chi e a Lenda dos Dez Anéis|Eternos|Homem-Aranha: Sem Volta para Casa|Doutor Estranho no Multiverso da Loucura|Thor: Amor e Trovão|Pantera Negra: Wakanda para Sempre|Homem-Formiga e a Vespa: Quantumania|Guardiões da Galáxia Vol. 3|As Marvels|Deadpool & Wolverine|Capitão América: Admirável Mundo Novo|Thunderbolts*|Quarteto Fantástico: Primeiros Passos|Homem-Aranha: Um Novo Dia|Vingadores: Doutor Destino|Vingadores: Guerras Secretas (estreia em dez. 2027)`.split('|');
+const CAPA='🎖️ ✈️ 🔧 ⚙️ 🧪 ⚡ 🤝 🌑 🔥 ❄️ 🚀 🎧 🤖 🐜 ⚔️ 🕵️‍♀️ 🐾 🏫 🔮 🏟️ 🐝 💎 ⏳ 🧳 🐉 🌌 🕸️ 👁️ 🐐 🌊 🔬 🦝 ✨ 🌮 🦅 🌩️ 4️⃣ 🕷️ 🎭 🪐'.split(' ');
+const OP=[['sim','Assisti'],['nao','Não vi'],['duv','Não sei']];
+const ler=k=>{try{return JSON.parse(localStorage.getItem(k))||{}}catch(e){return{}}};
+const gravar=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){alert('Não foi possível salvar. A imagem vale só até fechar a página.')}};
+const st=ler('mcu-status'),img=ler('mcu-img');
+function resumo(){
+ const n=39,c=OP.map(([k])=>F.slice(0,n).filter((_,i)=>st[i]===k).length);
+ const p=x=>Math.round(x/n*100)+'%';
+ barra.innerHTML=OP.map(([k],j)=>`<div style="width:${c[j]/n*100}%;background:var(--${k})"></div>`).join('');
+ document.getElementById('resumo').textContent=`Assisti ${p(c[0])}, não vi ${p(c[1])}, não sei ${p(c[2])}. Sem marcar: ${n-c[0]-c[1]-c[2]} de ${n} já lançados.`;
+}
+const ORDEM=[...F.keys()];
+ORDEM.splice(1,0,...ORDEM.splice(36,1));
+ORDEM.forEach((i,pos)=>{
+ const t=F[i],a=document.createElement('article'),fim=i===39;
+ a.innerHTML=`<label><span class="capa" style="--h:${i*47%360}"><b>${pos+1}</b><i aria-hidden="true">${CAPA[i]}</i>Trocar imagem</span><input type="file" accept="image/*" aria-label="Pôster de ${t}"></label><h2>${t}</h2><a class="busca" target="_blank" rel="noopener" href="https://www.google.com/search?tbm=isch&q=${encodeURIComponent(t.split(' (')[0]+' pôster oficial')}">Buscar pôster</a><div class="op">${fim?'':OP.map(([k,r])=>`<button data-k="${k}" style="--c:var(--${k})">${r}</button>`).join('')}</div>`;
+ const poe=src=>{const l=a.querySelector('label');let m=l.querySelector('img');if(!m){m=new Image();m.alt='Pôster de '+t;l.append(m)}m.src=src};
+ const pinta=()=>{a.dataset.s=st[i]||'';a.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===st[i]))};
+ a.querySelectorAll('button').forEach(b=>b.onclick=()=>{st[i]=st[i]===b.dataset.k?'':b.dataset.k;gravar('mcu-status',st);pinta();resumo()});
+ a.querySelector('input').onchange=e=>{const f=e.target.files[0];if(!f)return;const o=new Image();o.onload=()=>{const c=document.createElement('canvas');c.width=300;c.height=Math.round(300*o.height/o.width);c.getContext('2d').drawImage(o,0,0,c.width,c.height);img[i]=c.toDataURL('image/jpeg',.75);poe(img[i]);gravar('mcu-img',img);URL.revokeObjectURL(o.src)};o.src=URL.createObjectURL(f)};
+ if(img[i])poe(img[i]);
+ pinta();lista.append(a);
+});
+resumo();
+const EN='Captain America: The First Avenger|Captain Marvel|Iron Man|Iron Man 2|The Incredible Hulk|Thor|The Avengers|Thor: The Dark World|Iron Man 3|Captain America: The Winter Soldier|Guardians of the Galaxy|Guardians of the Galaxy Vol. 2|Avengers: Age of Ultron|Ant-Man|Captain America: Civil War|Black Widow|Black Panther|Spider-Man: Homecoming|Doctor Strange|Thor: Ragnarok|Ant-Man and the Wasp|Avengers: Infinity War|Avengers: Endgame|Spider-Man: Far From Home|Shang-Chi and the Legend of the Ten Rings|Eternals|Spider-Man: No Way Home|Doctor Strange in the Multiverse of Madness|Thor: Love and Thunder|Black Panther: Wakanda Forever|Ant-Man and the Wasp: Quantumania|Guardians of the Galaxy Vol. 3|The Marvels|Deadpool & Wolverine|Captain America: Brave New World|Thunderbolts*|The Fantastic Four: First Steps|Spider-Man: Brand New Day|Avengers: Doomsday|Avengers: Secret Wars'.split('|');
+const ANO='2011 2019 2008 2010 2008 2011 2012 2013 2013 2014 2014 2017 2015 2015 2016 2021 2018 2017 2016 2017 2018 2018 2019 2019 2021 2021 2021 2022 2022 2022 2023 2023 2023 2024 2025 2025 2025 2026 2026 2027'.split(' ');
+async function posters(){
+ const k=chave.value.trim();
+ if(!k){aviso.textContent='Cole sua chave primeiro.';return}
+ aviso.textContent='Carregando...';let ok=0;
+ for(const [pos,i] of ORDEM.entries()){
+  try{
+   const r=await fetch(`https://api.themoviedb.org/3/search/movie?api_key=${encodeURIComponent(k)}&language=pt-BR&primary_release_year=${ANO[i]}&query=${encodeURIComponent(EN[i])}`);
+   if(r.status===401){aviso.textContent='Chave inválida.';return}
+   const f=(await r.json()).results?.[0];
+   if(f?.poster_path){
+    ok++;
+    if(!img[i]){const l=lista.children[pos].querySelector('label');let m=l.querySelector('img');if(!m){m=new Image();l.append(m)}m.alt='Pôster de '+F[i];m.src='https://image.tmdb.org/t/p/w342'+f.poster_path}
+   }
+  }catch(e){}
+ }
+ try{localStorage.setItem('tmdb-chave',k)}catch(e){}
+ aviso.textContent=`${ok} de 40 pôsteres encontrados.`;
+}
+carregar.onclick=posters;
+try{chave.value=localStorage.getItem('tmdb-chave')||''}catch(e){}
+if(chave.value)posters();
+</script>
+</body>
+</html>
