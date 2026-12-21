@@ -36,6 +36,9 @@ h1::after{content:"★ ★ ★";display:block;font-size:1rem;color:#f5c542;-webk
 #perfil{position:absolute;top:10px;right:10px;display:flex;align-items:center;gap:6px;padding:4px 10px;border-radius:20px;background:var(--card);flex:none}
 #perfil img,#perfil i{width:28px;height:28px;border-radius:50%;object-fit:cover;font-style:normal;display:grid;place-items:center;background:#e3222f;color:#fff}
 dialog{background:var(--card);color:var(--tx);border:0;border-radius:12px;padding:20px;width:min(320px,90vw)}
+dialog{text-align:center}dialog input{text-align:center}
+#previa{width:160px;height:160px;border-radius:50%;border:3px solid #e3222f;display:block;margin:0 auto 12px}
+#ajuste span{display:block;font-size:.85rem}
 dialog::backdrop{background:#000a}
 dialog input{display:block;width:100%;margin:6px 0 14px;font:inherit}
 dialog button{width:100%}
@@ -43,7 +46,7 @@ dialog button{width:100%}
 </head>
 <body>
 <button id="perfil" aria-label="Editar perfil"></button>
-<dialog id="entrada"><p>Qual é o seu nome?</p><input id="nome" maxlength="30" aria-label="Seu nome"><p>Foto de perfil (opcional)</p><input id="foto" type="file" accept="image/*" aria-label="Foto de perfil"><button id="entrar">Salvar</button></dialog>
+<dialog id="entrada"><p>Qual é o seu nome?</p><input id="nome" maxlength="30" aria-label="Seu nome"><p>Foto de perfil (opcional)</p><input id="foto" type="file" accept="image/*" aria-label="Foto de perfil"><div id="ajuste" hidden><canvas id="previa" width="192" height="192"></canvas><span>Zoom<input id="zoom" type="range" min="1" max="3" step="0.01"></span><span>Lados<input id="px" type="range" min="0" max="1" step="0.01"></span><span>Altura<input id="py" type="range" min="0" max="1" step="0.01"></span></div><button id="entrar">Salvar</button></dialog>
 <header>
 <h1>Maratona Marvel</h1>
 <p>40 filmes na ordem da história. Marque cada um. Toque em uma capa se quiser trocar por uma imagem do seu aparelho.</p>
@@ -55,6 +58,7 @@ dialog button{width:100%}
 <script>
 const F=`Capitão América: O Primeiro Vingador|Capitã Marvel|Homem de Ferro|Homem de Ferro 2|O Incrível Hulk|Thor|Os Vingadores|Thor: O Mundo Sombrio|Homem de Ferro 3|Capitão América: O Soldado Invernal|Guardiões da Galáxia|Guardiões da Galáxia Vol. 2|Vingadores: Era de Ultron|Homem-Formiga|Capitão América: Guerra Civil|Viúva Negra|Pantera Negra|Homem-Aranha: De Volta ao Lar|Doutor Estranho|Thor: Ragnarok|Homem-Formiga e a Vespa|Vingadores: Guerra Infinita|Vingadores: Ultimato|Homem-Aranha: Longe de Casa|Shang-Chi e a Lenda dos Dez Anéis|Eternos|Homem-Aranha: Sem Volta para Casa|Doutor Estranho no Multiverso da Loucura|Thor: Amor e Trovão|Pantera Negra: Wakanda para Sempre|Homem-Formiga e a Vespa: Quantumania|Guardiões da Galáxia Vol. 3|As Marvels|Deadpool & Wolverine|Capitão América: Admirável Mundo Novo|Thunderbolts*|Quarteto Fantástico: Primeiros Passos|Homem-Aranha: Um Novo Dia|Vingadores: Doutor Destino|Vingadores: Guerras Secretas (estreia em dez. 2027)`.split('|');
 const CAPA='🎖️ ✈️ 🔧 ⚙️ 🧪 ⚡ 🤝 🌑 🔥 ❄️ 🚀 🎧 🤖 🐜 ⚔️ 🕵️‍♀️ 🐾 🏫 🔮 🏟️ 🐝 💎 ⏳ 🧳 🐉 🌌 🕸️ 👁️ 🐐 🌊 🔬 🦝 ✨ 🌮 🦅 🌩️ 4️⃣ 🕷️ 🎭 🪐'.split(' ');
+const ANOS='1942–1945|1995|2010|2011|2011|2011|2012|2013|2012|2014|2014|2014|2015|2015|2016|2016|2016–2017|2016|2016–2017|2017|2018|2018|2018–2023|2024|2024|2024|2024|2024|2025|2025|2026|2026|2026|2024|2027|2027|1964|2028|não confirmado|não confirmado'.split('|');
 const DATAS='22/07/2011 08/03/2019 02/05/2008 07/05/2010 13/06/2008 06/05/2011 04/05/2012 08/11/2013 03/05/2013 04/04/2014 01/08/2014 05/05/2017 01/05/2015 17/07/2015 06/05/2016 09/07/2021 16/02/2018 07/07/2017 04/11/2016 03/11/2017 06/07/2018 27/04/2018 26/04/2019 02/07/2019 03/09/2021 05/11/2021 17/12/2021 06/05/2022 08/07/2022 11/11/2022 17/02/2023 05/05/2023 10/11/2023 26/07/2024 14/02/2025 02/05/2025 25/07/2025 31/07/2026 18/12/2026 17/12/2027'.split(' ');
 const OP=[['sim','Assisti'],['nao','Não vi'],['duv','Não sei']];
 const ler=k=>{try{return JSON.parse(localStorage.getItem(k))||{}}catch(e){return{}}};
@@ -64,13 +68,13 @@ function resumo(){
  const n=39,c=OP.map(([k])=>F.slice(0,n).filter((_,i)=>st[i]===k).length);
  const p=x=>Math.round(x/n*100)+'%';
  barra.innerHTML=OP.map(([k],j)=>`<div style="width:${c[j]/n*100}%;background:var(--${k})"></div>`).join('');
- document.getElementById('resumo').textContent=`Assisti ${p(c[0])}, não vi ${p(c[1])}, não sei ${p(c[2])}. Sem marcar: ${n-c[0]-c[1]-c[2]} de ${n} já lançados.`;
+ document.getElementById('resumo').textContent=`Filmes assistidos: ${c[0]}/${n}. Assisti ${p(c[0])}, não vi ${p(c[1])}, não sei ${p(c[2])}. Sem marcar: ${n-c[0]-c[1]-c[2]} de ${n} já lançados.`;
 }
 const ORDEM=[...F.keys()];
 ORDEM.splice(1,0,...ORDEM.splice(36,1));
 ORDEM.forEach((i,pos)=>{
  const t=F[i],a=document.createElement('article'),fim=i===39;
- a.innerHTML=`<label><span class="capa" style="--h:${i*47%360}"><b>${pos+1}</b><i aria-hidden="true">${CAPA[i]}</i>Trocar imagem</span><input type="file" accept="image/*" aria-label="Pôster de ${t}"></label><h2>${t}</h2><p class="data">${i===39?'Estreia':'Lançamento'}: ${DATAS[i]}</p><a class="busca" target="_blank" rel="noopener" href="https://www.google.com/search?tbm=isch&q=${encodeURIComponent(t.split(' (')[0]+' pôster oficial')}">Buscar pôster</a><div class="op">${fim?'':OP.map(([k,r])=>`<button data-k="${k}" style="--c:var(--${k})">${r}</button>`).join('')}</div>`;
+ a.innerHTML=`<label><span class="capa" style="--h:${i*47%360}"><b>${pos+1}</b><i aria-hidden="true">${CAPA[i]}</i>Trocar imagem</span><input type="file" accept="image/*" aria-label="Pôster de ${t}"></label><h2>${t}</h2><p class="data">${i===39?'Estreia':'Lançamento'}: ${DATAS[i]}<br>A história se passa em: ${ANOS[i]}</p><a class="busca" target="_blank" rel="noopener" href="https://www.google.com/search?tbm=isch&q=${encodeURIComponent(t.split(' (')[0]+' pôster oficial')}">Buscar pôster</a><div class="op">${fim?'':OP.map(([k,r])=>`<button data-k="${k}" style="--c:var(--${k})">${r}</button>`).join('')}</div>`;
  const poe=src=>{const l=a.querySelector('label');let m=l.querySelector('img');if(!m){m=new Image();m.alt='Pôster de '+t;l.append(m)}m.src=src};
  const pinta=()=>{a.dataset.s=st[i]||'';a.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===st[i]))};
  a.querySelectorAll('button').forEach(b=>b.onclick=()=>{st[i]=st[i]===b.dataset.k?'':b.dataset.k;gravar('mcu-status',st);pinta();resumo()});
@@ -122,13 +126,26 @@ function mostraPerfil(){
  if(eu.foto){f=new Image();f.src=eu.foto;f.alt=''}else{f=document.createElement('i');f.textContent=(eu.nome||'?')[0].toUpperCase()}
  perfil.replaceChildren(f,document.createTextNode(eu.nome||'Entrar'));
 }
-perfil.onclick=()=>{nome.value=eu.nome||'';entrada.showModal()};
+let base=null,orig='';
+function desenha(){
+ const g=previa.getContext('2d'),l=Math.min(base.width,base.height)/zoom.value;
+ g.clearRect(0,0,192,192);
+ g.drawImage(base,(base.width-l)*px.value,(base.height-l)*py.value,l,l,0,0,192,192);
+}
+function abre(src,z=1,x=.5,y=.5){
+ base=null;ajuste.hidden=true;orig=src||'';if(!src)return;
+ const o=new Image();o.onload=()=>{base=o;zoom.value=z;px.value=x;py.value=y;ajuste.hidden=false;desenha()};o.src=src;
+}
+zoom.oninput=px.oninput=py.oninput=desenha;
+perfil.onclick=()=>{nome.value=eu.nome||'';foto.value='';abre(eu.orig||eu.foto,...(eu.pos||[]));entrada.showModal()};
 entrada.oncancel=e=>{if(!eu.nome)e.preventDefault()};
 entrar.onclick=()=>{
  if(!nome.value.trim()){nome.focus();return}
- eu.nome=nome.value.trim();gravar('mcu-perfil',eu);mostraPerfil();entrada.close();
+ eu.nome=nome.value.trim();
+ if(base){eu.orig=orig;eu.pos=[zoom.value,px.value,py.value];eu.foto=previa.toDataURL('image/jpeg',.85)}
+ gravar('mcu-perfil',eu);mostraPerfil();entrada.close();
 };
-foto.onchange=()=>{const f=foto.files[0];if(!f)return;const o=new Image();o.onload=()=>{const c=document.createElement('canvas');c.width=c.height=96;const m=Math.min(o.width,o.height);c.getContext('2d').drawImage(o,(o.width-m)/2,(o.height-m)/2,m,m,0,0,96,96);eu.foto=c.toDataURL('image/jpeg',.8);URL.revokeObjectURL(o.src)};o.src=URL.createObjectURL(f)};
+foto.onchange=()=>{const f=foto.files[0];if(!f)return;const o=new Image();o.onload=()=>{const k=Math.min(1,600/Math.max(o.width,o.height)),c=document.createElement('canvas');c.width=o.width*k;c.height=o.height*k;c.getContext('2d').drawImage(o,0,0,c.width,c.height);URL.revokeObjectURL(o.src);abre(c.toDataURL('image/jpeg',.85))};o.src=URL.createObjectURL(f)};
 mostraPerfil();
 if(!eu.nome)entrada.showModal();
 </script>
