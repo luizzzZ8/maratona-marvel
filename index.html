@@ -35,7 +35,7 @@ button[aria-pressed=true]{color:#fff;border-color:transparent;background:var(--c
 <header>
 <h1>Maratona Marvel</h1>
 <p>40 filmes na ordem da história. Marque cada um. Toque em uma capa se quiser trocar por uma imagem do seu aparelho.</p>
-<p><input id="chave" type="password" placeholder="Chave da API do TMDB" aria-label="Chave da API do TMDB"> <button id="carregar" style="flex:none;padding:8px 12px">Carregar pôsteres</button> <span id="aviso" aria-live="polite"></span></p>
+<p><input id="chave" type="password" placeholder="Chave da API do TMDB" aria-label="Chave da API do TMDB"> <button id="carregar" style="flex:none;padding:8px 12px">Carregar pôsteres</button> <button id="copiar" style="flex:none;padding:8px 12px" hidden>Copiar lista de pôsteres</button> <span id="aviso" aria-live="polite"></span></p>
 <div id="topo"><div id="barra"></div><p id="resumo" aria-live="polite"></p></div>
 </header>
 <main id="lista"></main>
@@ -68,6 +68,19 @@ ORDEM.forEach((i,pos)=>{
 resumo();
 const EN='Captain America: The First Avenger|Captain Marvel|Iron Man|Iron Man 2|The Incredible Hulk|Thor|The Avengers|Thor: The Dark World|Iron Man 3|Captain America: The Winter Soldier|Guardians of the Galaxy|Guardians of the Galaxy Vol. 2|Avengers: Age of Ultron|Ant-Man|Captain America: Civil War|Black Widow|Black Panther|Spider-Man: Homecoming|Doctor Strange|Thor: Ragnarok|Ant-Man and the Wasp|Avengers: Infinity War|Avengers: Endgame|Spider-Man: Far From Home|Shang-Chi and the Legend of the Ten Rings|Eternals|Spider-Man: No Way Home|Doctor Strange in the Multiverse of Madness|Thor: Love and Thunder|Black Panther: Wakanda Forever|Ant-Man and the Wasp: Quantumania|Guardians of the Galaxy Vol. 3|The Marvels|Deadpool & Wolverine|Captain America: Brave New World|Thunderbolts*|The Fantastic Four: First Steps|Spider-Man: Brand New Day|Avengers: Doomsday|Avengers: Secret Wars'.split('|');
 const ANO='2011 2019 2008 2010 2008 2011 2012 2013 2013 2014 2014 2017 2015 2015 2016 2021 2018 2017 2016 2017 2018 2018 2019 2019 2021 2021 2021 2022 2022 2022 2023 2023 2023 2024 2025 2025 2025 2026 2026 2027'.split(' ');
+const MINHA_CHAVE='07a9e6ea56f2b789d61841ed572ea04f';
+const FIXOS={};
+const achados={};
+function mostrar(pos,i,caminho){
+ if(img[i])return;
+ const l=lista.children[pos].querySelector('label');let m=l.querySelector('img');
+ if(!m){m=new Image();l.append(m)}m.alt='Pôster de '+F[i];m.src='https://image.tmdb.org/t/p/w342'+caminho;
+}
+ORDEM.forEach((i,pos)=>{if(FIXOS[i])mostrar(pos,i,FIXOS[i])});
+copiar.onclick=async()=>{
+ const linha='const FIXOS='+JSON.stringify(achados)+';';
+ try{await navigator.clipboard.writeText(linha);aviso.textContent='Lista copiada.'}catch(e){prompt('Copie esta linha:',linha)}
+};
 async function posters(){
  const k=chave.value.trim();
  if(!k){aviso.textContent='Cole sua chave primeiro.';return}
@@ -78,16 +91,17 @@ async function posters(){
    if(r.status===401){aviso.textContent='Chave inválida.';return}
    const f=(await r.json()).results?.[0];
    if(f?.poster_path){
-    ok++;
-    if(!img[i]){const l=lista.children[pos].querySelector('label');let m=l.querySelector('img');if(!m){m=new Image();l.append(m)}m.alt='Pôster de '+F[i];m.src='https://image.tmdb.org/t/p/w342'+f.poster_path}
+    ok++;achados[i]=f.poster_path;mostrar(pos,i,f.poster_path);
    }
   }catch(e){}
  }
  try{localStorage.setItem('tmdb-chave',k)}catch(e){}
+ copiar.hidden=!ok;
  aviso.textContent=`${ok} de 40 pôsteres encontrados.`;
 }
 carregar.onclick=posters;
 try{chave.value=localStorage.getItem('tmdb-chave')||''}catch(e){}
+if(MINHA_CHAVE){chave.value=MINHA_CHAVE;chave.hidden=carregar.hidden=true}
 if(chave.value)posters();
 </script>
 </body>
