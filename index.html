@@ -67,13 +67,16 @@ dialog button{width:100%}
 .esc button{flex:none;font:800 1.5rem system-ui,sans-serif;padding:16px 34px;border:2px solid #4fc3ff;border-radius:12px;color:#fff;background:#0a1a33cc;box-shadow:0 0 18px #4fc3ff55;animation:entra .7s both}
 .esc button:nth-child(1){--x:-80px}.esc button:nth-child(2){--x:80px;animation-delay:.15s}
 @keyframes entra{from{opacity:0;transform:translateX(var(--x))}}
-@media(prefers-reduced-motion:reduce){#intro *,#intro *::after{animation:none!important}}
+#foto{position:absolute;opacity:0;width:1px;height:1px}
+dialog label.escolher{aspect-ratio:auto;display:block;position:static;background:#e3222f;color:#fff;padding:10px;border-radius:8px;margin:6px 0 14px;font-weight:bold;cursor:pointer;overflow:visible}
+#entrar{padding:12px;font-size:1rem;font-weight:bold;background:#16336b;color:#fff;border:0}
+#ajuste input[type=range]{width:100%;margin:4px 0 10px}
 </style>
 </head>
 <body>
 <button id="perfil" aria-label="Editar perfil"></button>
-<dialog id="entrada"><p>Qual é o seu nome?</p><input id="nome" maxlength="30" aria-label="Seu nome"><p>Foto de perfil (opcional)</p><input id="foto" type="file" accept="image/*" aria-label="Foto de perfil"><div id="ajuste" hidden><canvas id="previa" width="192" height="192"></canvas><span>Zoom<input id="zoom" type="range" min="1" max="3" step="0.01"></span><span>Lados<input id="px" type="range" min="0" max="1" step="0.01"></span><span>Altura<input id="py" type="range" min="0" max="1" step="0.01"></span></div><button id="entrar">Salvar</button></dialog>
-<div id="intro"><div class="anel" aria-hidden="true"><i></i><i></i><i></i></div><p id="jv" aria-live="polite"></p><div class="esc" hidden><button data-a="filmes">Filmes</button><button data-a="series">Séries</button></div><p id="erro" style="font-size:.75rem;color:#ffb4b4;max-width:90%;word-break:break-word"></p></div>
+<dialog id="entrada"><p>Qual é o seu nome?</p><input id="nome" maxlength="30" aria-label="Seu nome"><p>Foto de perfil (opcional)</p><label class="escolher" for="foto">Escolher foto</label><input id="foto" type="file" accept="image/*" aria-label="Foto de perfil"><div id="ajuste" hidden><canvas id="previa" width="192" height="192"></canvas><span>Zoom<input id="zoom" type="range" min="1" max="3" step="0.01"></span><span>Lados<input id="px" type="range" min="0" max="1" step="0.01"></span><span>Altura<input id="py" type="range" min="0" max="1" step="0.01"></span></div><button id="entrar">Salvar</button></dialog>
+<div id="intro"><div class="anel" aria-hidden="true"><i></i><i></i><i></i></div><p id="jv" aria-live="polite"></p><div class="esc" hidden><button data-a="filmes">Filmes</button><button data-a="series">Séries</button></div><p style="font-size:.7rem;opacity:.5;margin:0">versão 7</p><p id="erro" style="font-size:.75rem;color:#ffb4b4;max-width:90%;word-break:break-word"></p></div>
 <script>
 (function(){
  var FRASE='Olá, eu sou o Jarvis. O que deseja assistir hoje, senhor/senhora?';
@@ -144,8 +147,7 @@ ORDEM.forEach((i,pos)=>{if(FIXOS[i])mostrar(pos,i,FIXOS[i])});
 copiar.onclick=async()=>{
  const linha='const FIXOS='+JSON.stringify(achados)+';';
  try{await navigator.clipboard.writeText(linha);aviso.textContent='Lista copiada.'}catch(e){prompt('Copie esta linha:',linha)}
-};
-async function posters(){
+};async function posters(){
  const k=chave.value.trim();
  if(!k){aviso.textContent='Cole sua chave primeiro.';return}
  aviso.textContent='Carregando...';let ok=0;
@@ -227,4 +229,41 @@ function poeS(i,caminho,src){
  if(!m){m=new Image();l.append(m)}m.alt='Pôster de '+SER[i][0];m.src=src||('https://image.tmdb.org/t/p/w342'+caminho);
 }
 SER.forEach((x,i)=>{
- const a=docu
+ const a=document.createElement('article');
+ a.innerHTML=`<label><span class="capa" style="--h:${(i*47+120)%360}"><b>${i+1}</b><i aria-hidden="true">${x[5]}</i>Trocar imagem</span><input type="file" accept="image/*" aria-label="Pôster de ${x[0]}"></label><h2>${x[0]}</h2><p class="data">Estreia: ${x[3]}<br>A história se passa em: ${x[4]}</p><div class="op">${OP.map(([k,r])=>`<button data-k="${k}" style="--c:var(--${k})">${r}</button>`).join('')}</div>`;
+ const pinta=()=>{a.dataset.s=stS[i]||'';a.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===stS[i]))};
+ a.querySelectorAll('button').forEach(b=>b.onclick=()=>{stS[i]=stS[i]===b.dataset.k?'':b.dataset.k;gravar('mcu-series-status',stS);pinta();resumoS()});
+ a.querySelector('input').onchange=e=>{const f=e.target.files[0];if(!f)return;const o=new Image();o.onload=()=>{const c=document.createElement('canvas');c.width=300;c.height=Math.round(300*o.height/o.width);c.getContext('2d').drawImage(o,0,0,c.width,c.height);imgS[i]=c.toDataURL('image/jpeg',.75);poeS(i,'',imgS[i]);gravar('mcu-series-img',imgS);URL.revokeObjectURL(o.src)};o.src=URL.createObjectURL(f)};
+ listaS.append(a);
+ if(imgS[i])poeS(i,'',imgS[i]);
+ pinta();
+});
+function resumoS(){
+ const n=SER.length,c=OP.map(([k])=>SER.filter((_,i)=>stS[i]===k).length);
+ const p=x=>Math.round(x/n*100)+'%';
+ barra.innerHTML=OP.map(([k],j)=>`<div style="width:${c[j]/n*100}%;background:var(--${k})"></div>`).join('');
+ document.getElementById('resumo').textContent=`Séries assistidas: ${c[0]}/${n}. Assisti ${p(c[0])}, não vi ${p(c[1])}, não sei ${p(c[2])}. Sem marcar: ${n-c[0]-c[1]-c[2]} de ${n}.`;
+}
+async function posterSeries(k){
+ for(const [i,x] of SER.entries()){
+  try{
+   const q=encodeURIComponent(x[1]),base='https://api.themoviedb.org/3/search/';
+   let f=(await (await fetch(`${base}tv?api_key=${encodeURIComponent(k)}&language=pt-BR&first_air_date_year=${x[2]}&query=${q}`)).json()).results?.[0];
+   if(!f)f=(await (await fetch(`${base}movie?api_key=${encodeURIComponent(k)}&language=pt-BR&primary_release_year=${x[2]}&query=${q}`)).json()).results?.[0];
+   if(f?.poster_path&&!imgS[i])poeS(i,f.poster_path);
+  }catch(e){}
+ }
+}
+function aba(n){
+ lista.hidden=n!=='filmes';listaS.hidden=n!=='series';
+ menu.querySelectorAll('button').forEach(b=>b.setAttribute('aria-current',b.dataset.a===n));
+ menu.hidden=true;menuBtn.setAttribute('aria-expanded','false');
+ n==='filmes'?resumo():resumoS();window.scrollTo(0,0);
+}
+menuBtn.onclick=e=>{e.stopPropagation();menu.hidden=!menu.hidden;menuBtn.setAttribute('aria-expanded',String(!menu.hidden))};
+menu.onclick=e=>{const b=e.target.closest('button');if(b)aba(b.dataset.a);e.stopPropagation()};
+document.addEventListener('click',()=>{menu.hidden=true;menuBtn.setAttribute('aria-expanded','false')});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
