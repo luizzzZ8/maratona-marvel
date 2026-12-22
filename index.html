@@ -73,7 +73,25 @@ dialog button{width:100%}
 <body>
 <button id="perfil" aria-label="Editar perfil"></button>
 <dialog id="entrada"><p>Qual é o seu nome?</p><input id="nome" maxlength="30" aria-label="Seu nome"><p>Foto de perfil (opcional)</p><input id="foto" type="file" accept="image/*" aria-label="Foto de perfil"><div id="ajuste" hidden><canvas id="previa" width="192" height="192"></canvas><span>Zoom<input id="zoom" type="range" min="1" max="3" step="0.01"></span><span>Lados<input id="px" type="range" min="0" max="1" step="0.01"></span><span>Altura<input id="py" type="range" min="0" max="1" step="0.01"></span></div><button id="entrar">Salvar</button></dialog>
-<div id="intro"><div class="anel" aria-hidden="true"><i></i><i></i><i></i></div><p id="jv" aria-live="polite"></p><div class="esc" hidden><button data-a="filmes">Filmes</button><button data-a="series">Séries</button></div></div>
+<div id="intro"><div class="anel" aria-hidden="true"><i></i><i></i><i></i></div><p id="jv" aria-live="polite"></p><div class="esc" hidden><button data-a="filmes">Filmes</button><button data-a="series">Séries</button></div><p id="erro" style="font-size:.75rem;color:#ffb4b4;max-width:90%;word-break:break-word"></p></div>
+<script>
+(function(){
+ var FRASE='Olá, eu sou o Jarvis. O que deseja assistir hoje, senhor/senhora?';
+ var intro=document.getElementById('intro'),jv=document.getElementById('jv'),esc=intro.querySelector('.esc'),mostrou=false;
+ window.addEventListener('error',function(e){document.getElementById('erro').textContent='Erro: '+e.message+' (linha '+e.lineno+')'});
+ function fim(){if(mostrou)return;mostrou=true;jv.textContent=FRASE;esc.hidden=false}
+ var reduz=false;try{reduz=matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){}
+ if(reduz){fim()}else{
+  var n=0,t=setInterval(function(){n++;jv.textContent=FRASE.slice(0,n);if(n>=FRASE.length){clearInterval(t);setTimeout(fim,300)}},55);
+  setTimeout(fim,6000);
+ }
+ intro.addEventListener('click',function(e){
+  var b=e.target.closest?e.target.closest('button'):null;if(!b)return;
+  try{if(typeof aba==='function')aba(b.getAttribute('data-a'))}catch(x){document.getElementById('erro').textContent='Erro: '+x.message}
+  intro.classList.add('sai');setTimeout(function(){intro.remove()},500);
+ });
+})();
+</script>
 <button id="menuBtn" aria-label="Menu" aria-expanded="false"><span></span><span></span><span></span></button>
 <nav id="menu" hidden><button data-a="filmes" aria-current="true">Filmes</button><button data-a="series">Séries</button></nav>
 <header>
@@ -209,10 +227,4 @@ function poeS(i,caminho,src){
  if(!m){m=new Image();l.append(m)}m.alt='Pôster de '+SER[i][0];m.src=src||('https://image.tmdb.org/t/p/w342'+caminho);
 }
 SER.forEach((x,i)=>{
- const a=document.createElement('article');
- a.innerHTML=`<label><span class="capa" style="--h:${(i*47+120)%360}"><b>${i+1}</b><i aria-hidden="true">${x[5]}</i>Trocar imagem</span><input type="file" accept="image/*" aria-label="Pôster de ${x[0]}"></label><h2>${x[0]}</h2><p class="data">Estreia: ${x[3]}<br>A história se passa em: ${x[4]}</p><div class="op">${OP.map(([k,r])=>`<button data-k="${k}" style="--c:var(--${k})">${r}</button>`).join('')}</div>`;
- const pinta=()=>{a.dataset.s=stS[i]||'';a.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===stS[i]))};
- a.querySelectorAll('button').forEach(b=>b.onclick=()=>{stS[i]=stS[i]===b.dataset.k?'':b.dataset.k;gravar('mcu-series-status',stS);pinta();resumoS()});
- a.querySelector('input').onchange=e=>{const f=e.target.files[0];if(!f)return;const o=new Image();o.onload=()=>{const c=document.createElement('canvas');c.width=300;c.height=Math.round(300*o.height/o.width);c.getContext('2d').drawImage(o,0,0,c.width,c.height);imgS[i]=c.toDataURL('image/jpeg',.75);poeS(i,'',imgS[i]);gravar('mcu-series-img',imgS);URL.revokeObjectURL(o.src)};o.src=URL.createObjectURL(f)};
- listaS.append(a);
- if(im
+ const a=docu
