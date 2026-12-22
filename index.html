@@ -3,6 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#e3222f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Maratona">
 <title>Maratona Marvel em ordem cronológica</title>
 <style>
 :root{--bg:#f3f5fb;--card:#fff;--tx:#17203a;--mu:#5d6782;--sim:#14875a;--nao:#c42f45;--duv:#b57a00;color-scheme:light dark}
@@ -148,6 +153,7 @@ entrar.onclick=()=>{
 foto.onchange=()=>{const f=foto.files[0];if(!f)return;const o=new Image();o.onload=()=>{const k=Math.min(1,600/Math.max(o.width,o.height)),c=document.createElement('canvas');c.width=o.width*k;c.height=o.height*k;c.getContext('2d').drawImage(o,0,0,c.width,c.height);URL.revokeObjectURL(o.src);abre(c.toDataURL('image/jpeg',.85))};o.src=URL.createObjectURL(f)};
 mostraPerfil();
 if(!eu.nome)entrada.showModal();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 </body>
 </html>
