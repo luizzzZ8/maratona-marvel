@@ -47,11 +47,35 @@ dialog{text-align:center}dialog input{text-align:center}
 dialog::backdrop{background:#000a}
 dialog input{display:block;width:100%;margin:6px 0 14px;font:inherit}
 dialog button{width:100%}
+[hidden]{display:none!important}
+#menuBtn{position:absolute;top:10px;left:10px;z-index:6;width:42px;height:38px;display:flex;flex-direction:column;justify-content:center;gap:6px;padding:0 9px;border-radius:10px;background:var(--card);flex:none;border:0;cursor:pointer}
+#menuBtn span{display:block;height:3px;border-radius:2px;background:var(--tx)}
+#menu{position:fixed;top:0;left:0;bottom:0;width:min(260px,75vw);background:#16213e;z-index:5;padding:80px 24px;display:flex;flex-direction:column;gap:8px;box-shadow:4px 0 20px #0008}
+#menu button{flex:none;border:0;border-radius:0;text-align:left;color:#fff;font:700 1.9rem/1.2 system-ui,sans-serif;padding:16px 0}
+#menu button[aria-current=true]{color:#f5c542}
+#intro{position:fixed;inset:0;z-index:20;background:radial-gradient(circle at 50% 35%,#12305a,#050a18);color:#cfeaff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;padding:24px;text-align:center;transition:opacity .5s}
+#intro.sai{opacity:0}
+.anel{position:relative;width:150px;height:150px}
+.anel i{position:absolute;inset:0;border-radius:50%;border:3px solid #4fc3ff;border-top-color:transparent;animation:gira 3s linear infinite;box-shadow:0 0 16px #4fc3ff88}
+.anel i:nth-child(2){inset:18px;animation-duration:2s;animation-direction:reverse;border-color:#f5c542;border-bottom-color:transparent;box-shadow:none}
+.anel i:nth-child(3){inset:40px;animation-duration:1.4s}
+@keyframes gira{to{transform:rotate(360deg)}}
+#jv{font:700 clamp(1.4rem,6vw,2.2rem)/1.3 system-ui,sans-serif;text-shadow:0 0 12px #4fc3ff;min-height:3.2em;margin:0}
+#jv::after{content:"▌";animation:pisca 1s steps(1) infinite}
+@keyframes pisca{50%{opacity:0}}
+.esc{display:flex;gap:16px;flex-wrap:wrap;justify-content:center}
+.esc button{flex:none;font:800 1.5rem system-ui,sans-serif;padding:16px 34px;border:2px solid #4fc3ff;border-radius:12px;color:#fff;background:#0a1a33cc;box-shadow:0 0 18px #4fc3ff55;animation:entra .7s both}
+.esc button:nth-child(1){--x:-80px}.esc button:nth-child(2){--x:80px;animation-delay:.15s}
+@keyframes entra{from{opacity:0;transform:translateX(var(--x))}}
+@media(prefers-reduced-motion:reduce){#intro *,#intro *::after{animation:none!important}}
 </style>
 </head>
 <body>
 <button id="perfil" aria-label="Editar perfil"></button>
 <dialog id="entrada"><p>Qual é o seu nome?</p><input id="nome" maxlength="30" aria-label="Seu nome"><p>Foto de perfil (opcional)</p><input id="foto" type="file" accept="image/*" aria-label="Foto de perfil"><div id="ajuste" hidden><canvas id="previa" width="192" height="192"></canvas><span>Zoom<input id="zoom" type="range" min="1" max="3" step="0.01"></span><span>Lados<input id="px" type="range" min="0" max="1" step="0.01"></span><span>Altura<input id="py" type="range" min="0" max="1" step="0.01"></span></div><button id="entrar">Salvar</button></dialog>
+<div id="intro"><div class="anel" aria-hidden="true"><i></i><i></i><i></i></div><p id="jv" aria-live="polite"></p><div class="esc" hidden><button data-a="filmes">Filmes</button><button data-a="series">Séries</button></div></div>
+<button id="menuBtn" aria-label="Menu" aria-expanded="false"><span></span><span></span><span></span></button>
+<nav id="menu" hidden><button data-a="filmes" aria-current="true">Filmes</button><button data-a="series">Séries</button></nav>
 <header>
 <h1>Maratona Marvel</h1>
 <p>40 filmes na ordem da história. Marque cada um. Toque em uma capa se quiser trocar por uma imagem do seu aparelho.</p>
@@ -117,6 +141,7 @@ async function posters(){
    }
   }catch(e){}
  }
+ await posterSeries(k);
  try{localStorage.setItem('tmdb-chave',k)}catch(e){}
  copiar.hidden=!ok;
  aviso.textContent=`${ok} de 40 pôsteres encontrados.`;
@@ -153,7 +178,41 @@ entrar.onclick=()=>{
 foto.onchange=()=>{const f=foto.files[0];if(!f)return;const o=new Image();o.onload=()=>{const k=Math.min(1,600/Math.max(o.width,o.height)),c=document.createElement('canvas');c.width=o.width*k;c.height=o.height*k;c.getContext('2d').drawImage(o,0,0,c.width,c.height);URL.revokeObjectURL(o.src);abre(c.toDataURL('image/jpeg',.85))};o.src=URL.createObjectURL(f)};
 mostraPerfil();
 if(!eu.nome)entrada.showModal();
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
-</script>
-</body>
-</html>
+const SER=[
+['Olhos de Wakanda','Eyes of Wakanda',2025,'01/08/2025','Diversas épocas','🌍'],
+['WandaVision','WandaVision',2021,'15/01/2021','2023','🔮'],
+['Falcão e o Soldado Invernal','The Falcon and the Winter Soldier',2021,'19/03/2021','2024','🦅'],
+['Loki','Loki',2021,'09/06/2021','Fora do tempo','⏳'],
+['What If...? (animação)','What If...?',2021,'11/08/2021','Multiverso','❓'],
+['Gavião Arqueiro','Hawkeye',2021,'24/11/2021','2024','🏹'],
+['Cavaleiro da Lua','Moon Knight',2022,'30/03/2022','2025','🌙'],
+['Ms. Marvel','Ms. Marvel',2022,'08/06/2022','2025','✨'],
+['Mulher-Hulk: Defensora de Heróis','She-Hulk: Attorney at Law',2022,'18/08/2022','2025','⚖️'],
+['Lobisomem à Noite','Werewolf by Night',2022,'07/10/2022','2025','🐺'],
+['Guardiões da Galáxia: Especial de Festas','The Guardians of the Galaxy Holiday Special',2022,'25/11/2022','2025','🎄'],
+['Echo','Echo',2024,'09/01/2024','2025','🔊'],
+['Invasão Secreta','Secret Invasion',2023,'21/06/2023','2026','👽'],
+['Agatha Desde Sempre','Agatha All Along',2024,'18/09/2024','2026','🪄'],
+['Coração de Ferro','Ironheart',2025,'24/06/2025','2026','🛠️'],
+['Demolidor: Renascido (1ª temporada)','Daredevil: Born Again',2025,'04/03/2025','2026–2027','🥊'],
+['Wonder Man','Wonder Man',2026,'27/01/2026','2027','🎬'],
+['Demolidor: Renascido (2ª temporada)','Daredevil: Born Again',2025,'03/2026','2027','🥊'],
+['O Justiceiro: One Last Kill','The Punisher: One Last Kill',2026,'12/05/2026','2027','💀'],
+['VisionQuest','VisionQuest',2026,'2026','Não confirmado','🤖'],
+['X-Men \'97','X-Men \'97',2024,'20/03/2024','Universo à parte','🧬'],
+['Seu Amigo da Vizinhança, Homem-Aranha','Your Friendly Neighborhood Spider-Man',2025,'29/01/2025','Universo à parte','🕷️'],
+['Marvel Zombies','Marvel Zombies',2025,'24/09/2025','Universo alternativo','🧟']];
+const stS=ler('mcu-series-status'),imgS=ler('mcu-series-img');
+const listaS=document.createElement('main');listaS.id='listaS';listaS.hidden=true;lista.after(listaS);
+function poeS(i,caminho,src){
+ const l=listaS.children[i].querySelector('label');let m=l.querySelector('img');
+ if(!m){m=new Image();l.append(m)}m.alt='Pôster de '+SER[i][0];m.src=src||('https://image.tmdb.org/t/p/w342'+caminho);
+}
+SER.forEach((x,i)=>{
+ const a=document.createElement('article');
+ a.innerHTML=`<label><span class="capa" style="--h:${(i*47+120)%360}"><b>${i+1}</b><i aria-hidden="true">${x[5]}</i>Trocar imagem</span><input type="file" accept="image/*" aria-label="Pôster de ${x[0]}"></label><h2>${x[0]}</h2><p class="data">Estreia: ${x[3]}<br>A história se passa em: ${x[4]}</p><div class="op">${OP.map(([k,r])=>`<button data-k="${k}" style="--c:var(--${k})">${r}</button>`).join('')}</div>`;
+ const pinta=()=>{a.dataset.s=stS[i]||'';a.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===stS[i]))};
+ a.querySelectorAll('button').forEach(b=>b.onclick=()=>{stS[i]=stS[i]===b.dataset.k?'':b.dataset.k;gravar('mcu-series-status',stS);pinta();resumoS()});
+ a.querySelector('input').onchange=e=>{const f=e.target.files[0];if(!f)return;const o=new Image();o.onload=()=>{const c=document.createElement('canvas');c.width=300;c.height=Math.round(300*o.height/o.width);c.getContext('2d').drawImage(o,0,0,c.width,c.height);imgS[i]=c.toDataURL('image/jpeg',.75);poeS(i,'',imgS[i]);gravar('mcu-series-img',imgS);URL.revokeObjectURL(o.src)};o.src=URL.createObjectURL(f)};
+ listaS.append(a);
+ if(im
