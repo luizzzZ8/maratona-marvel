@@ -1,0 +1,15 @@
+#jv-intro{position:fixed;inset:0;z-index:30;background:radial-gradient(circle at 50% 40%,#0c2a2e,#03080f 70%);color:#d9fff0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:16px;text-align:center;transition:opacity .5s;overflow:auto}
+#jv-intro.sai{opacity:0}
+#jv-hud{display:block;flex:none}
+#jv-txt{font:600 clamp(.95rem,3.8vw,1.2rem)/1.45 system-ui,sans-serif;max-width:560px;min-height:7em;margin:0;text-shadow:0 0 10px #3dffb088}
+#jv-txt::after{content:"▌";margin-left:2px;animation:jvp 1s steps(1) infinite}
+#jv-txt.fim::after{display:none}
+@keyframes jvp{50%{opacity:0}}
+#jv-intro button{flex:none;font:700 1.1rem system-ui,sans-serif;color:#fff;background:#07191bcc;border:2px solid #3dffb0;border-radius:12px;padding:12px 26px;cursor:pointer;box-shadow:0 0 16px #3dffb044}
+#jv-esc{display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
+#jv-esc button{font-size:1.4rem;padding:14px 32px;animation:jve .6s both}
+#jv-esc button:nth-child(2){animation-delay:.12s;border-color:#9b8cff;box-shadow:0 0 16px #9b8cff44}
+@keyframes jve{from{opacity:0;transform:translateY(24px)}}
+#jv-intro #jv-pular{position:absolute;right:14px;bottom:14px;font-size:.8rem;padding:6px 12px;opacity:.7}
+#jv-erro,#jv-ver{font-size:.7rem;opacity:.6;margin:0}
+#jv-erro{color:#ffb4b4;opacity:1}
