@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<meta name="theme-color" content="#e3222f">
+<meta name="theme-color" content="#06100b">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Maratona">
-<title>Maratona Marvel em ordem cronológica</title>
+<meta name="apple-mobile-web-app-title" content="Cronomarvel">
+<title>Cronomarvel</title>
 <link rel="stylesheet" href="estilo.css">
 <link rel="stylesheet" href="jarvis.css">
 </head>
@@ -19,12 +19,13 @@
 <nav id="menu" hidden><button data-a="filmes" aria-current="true">Filmes</button><button data-a="series">Séries</button></nav>
 <header>
 <h1>Maratona Marvel</h1>
+<div id="buscaBox"><input id="busca" type="search" placeholder="Pesquisar filme ou série" aria-label="Pesquisar filme ou série" autocomplete="off"><p id="semres" hidden>Nada encontrado.</p></div>
 <p>40 filmes na ordem da história. Marque cada um. Toque em uma capa se quiser trocar por uma imagem do seu aparelho.</p>
-<p><input id="chave" type="password" placeholder="Chave da API do TMDB" aria-label="Chave da API do TMDB"> <button id="carregar" style="flex:none;padding:8px 12px">Carregar pôsteres</button> <button id="copiar" style="flex:none;padding:8px 12px" hidden>Copiar lista de pôsteres</button> <span id="aviso" aria-live="polite"></span></p>
+<p hidden><input id="chave" type="password" placeholder="Chave da API do TMDB" aria-label="Chave da API do TMDB"> <button id="carregar" style="flex:none;padding:8px 12px">Carregar pôsteres</button> <button id="copiar" style="flex:none;padding:8px 12px" hidden>Copiar lista de pôsteres</button> <span id="aviso" aria-live="polite"></span></p>
 <div id="topo"><div id="barra"></div><p id="resumo" aria-live="polite"></p></div>
 </header>
 <main id="lista"></main>
-<footer style="max-width:1000px;margin:auto;padding:16px;font-size:.85rem">Dados e pôsteres: TMDB. This product uses the TMDB API but is not endorsed or certified by TMDB.</footer>
+<footer style="max-width:1000px;margin:auto;padding:16px;font-size:.85rem">Dados e pôsteres: TMDB. This product uses the TMDB API but is not endorsed or certified by TMDB. Onde assistir: dados do JustWatch.</footer>
 <script src="app.js"></script>
 <script src="jarvis.js"></script>
 </body>

@@ -3,7 +3,7 @@ var FRASE='Olá, eu sou o Jarvis. O que deseja assistir hoje, fã da Marvel? Est
 var NOME_CENTRO='NEVEX';
 var velho=document.getElementById('intro');if(velho)velho.remove();
 var el=document.createElement('div');el.id='jv-intro';
-el.innerHTML='<canvas id="jv-hud"></canvas><p id="jv-txt" aria-live="polite"></p><p id="jv-dica" hidden>Toque no centro para ativar o Jarvis</p><div id="jv-esc" hidden><button data-a="filmes">Filmes</button><button data-a="series">Séries</button></div><button id="jv-pular">Pular</button><p id="jv-ver">versão 9</p><p id="jv-erro"></p><audio id="jv-voz" preload="auto"><source src="jarvis.mp3"><source src="jarvis.m4a"><source src="jarvis.ogg"><source src="jarvis.wav"></audio>';
+el.innerHTML='<canvas id="jv-hud"></canvas><p id="jv-txt" aria-live="polite"></p><p id="jv-dica" hidden>Toque no centro para ativar o Jarvis</p><div id="jv-esc" hidden><button data-a="filmes">Filmes</button><button data-a="series">Séries</button></div><button id="jv-pular">Pular</button><p id="jv-ver">Mark 10</p><p id="jv-erro"></p><audio id="jv-voz" preload="auto"><source src="jarvis.mp3"><source src="jarvis.m4a"><source src="jarvis.ogg"><source src="jarvis.wav"></audio>';
 document.body.appendChild(el);
 var $=function(i){return document.getElementById(i)};
 var cv=$('jv-hud'),g=cv.getContext('2d'),txt=$('jv-txt'),dica=$('jv-dica'),esc=$('jv-esc'),pular=$('jv-pular'),erro=$('jv-erro'),voz=$('jv-voz');
@@ -51,7 +51,7 @@ function escolher(a){
 }
 voz.addEventListener('ended',function(){if(etapa==='saudacao')terminar();else if(etapa==='resposta')setTimeout(sair,350)});
 var ultima=voz.querySelector('source:last-child');if(ultima)ultima.addEventListener('error',function(){reserva()});
-setTimeout(function(){iniciar()},300);
+dica.hidden=false;esperaToque=true;cv.style.cursor='pointer';
 setTimeout(function(){if(!fala&&!feito&&!esperaToque&&etapa==='saudacao')reserva()},4000);
 setTimeout(terminar,90000);
 /* ---- eventos ---- */

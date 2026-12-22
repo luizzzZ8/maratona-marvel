@@ -16,7 +16,7 @@ const ORDEM=[...F.keys()];
 ORDEM.splice(1,0,...ORDEM.splice(36,1));
 ORDEM.forEach((i,pos)=>{
  const t=F[i],a=document.createElement('article'),fim=i===39;
- a.innerHTML=`<label><span class="capa" style="--h:${i*47%360}"><b>${pos+1}</b><i aria-hidden="true">${CAPA[i]}</i>Trocar imagem</span><input type="file" accept="image/*" aria-label="Pôster de ${t}"></label><h2>${t}</h2><p class="data">${i===39?'Estreia':'Lançamento'}: ${DATAS[i]}<br>A história se passa em: ${ANOS[i]}</p><a class="busca" target="_blank" rel="noopener" href="https://www.google.com/search?tbm=isch&q=${encodeURIComponent(t.split(' (')[0]+' pôster oficial')}">Buscar pôster</a><div class="op">${fim?'':OP.map(([k,r])=>`<button data-k="${k}" style="--c:var(--${k})">${r}</button>`).join('')}</div>`;
+ a.innerHTML=`<label><span class="capa" style="--h:${i*47%360}"><b>${pos+1}</b><i aria-hidden="true">${CAPA[i]}</i>Trocar imagem</span><input type="file" accept="image/*" aria-label="Pôster de ${t}"></label><h2>${t}</h2><p class="data">${i===39?'Estreia':'Lançamento'}: ${DATAS[i]}<br>A história se passa em: ${ANOS[i]}</p>${fim?'':'<span class="onde" role="button" tabindex="0">Onde assistir</span><div class="ondebox" hidden></div>'}<a class="busca" target="_blank" rel="noopener" href="https://www.google.com/search?tbm=isch&q=${encodeURIComponent(t.split(' (')[0]+' pôster oficial')}">Buscar pôster</a><div class="op">${fim?'':OP.map(([k,r])=>`<button data-k="${k}" style="--c:var(--${k})">${r}</button>`).join('')}</div>`;
  const poe=src=>{const l=a.querySelector('label');let m=l.querySelector('img');if(!m){m=new Image();m.alt='Pôster de '+t;l.append(m)}m.src=src};
  const pinta=()=>{a.dataset.s=st[i]||'';a.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===st[i]))};
  a.querySelectorAll('button').forEach(b=>b.onclick=()=>{st[i]=st[i]===b.dataset.k?'':b.dataset.k;gravar('mcu-status',st);pinta();resumo()});
@@ -123,7 +123,7 @@ function poeS(i,caminho,src){
 }
 SER.forEach((x,i)=>{
  const a=document.createElement('article');
- a.innerHTML=`<label><span class="capa" style="--h:${(i*47+120)%360}"><b>${i+1}</b><i aria-hidden="true">${x[5]}</i>Trocar imagem</span><input type="file" accept="image/*" aria-label="Pôster de ${x[0]}"></label><h2>${x[0]}</h2><p class="data">Estreia: ${x[3]}<br>A história se passa em: ${x[4]}</p><div class="op">${OP.map(([k,r])=>`<button data-k="${k}" style="--c:var(--${k})">${r}</button>`).join('')}</div>`;
+ a.innerHTML=`<label><span class="capa" style="--h:${(i*47+120)%360}"><b>${i+1}</b><i aria-hidden="true">${x[5]}</i>Trocar imagem</span><input type="file" accept="image/*" aria-label="Pôster de ${x[0]}"></label><h2>${x[0]}</h2><p class="data">Estreia: ${x[3]}<br>A história se passa em: ${x[4]}</p><span class="onde" role="button" tabindex="0">Onde assistir</span><div class="ondebox" hidden></div><div class="op">${OP.map(([k,r])=>`<button data-k="${k}" style="--c:var(--${k})">${r}</button>`).join('')}</div>`;
  const pinta=()=>{a.dataset.s=stS[i]||'';a.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===stS[i]))};
  a.querySelectorAll('button').forEach(b=>b.onclick=()=>{stS[i]=stS[i]===b.dataset.k?'':b.dataset.k;gravar('mcu-series-status',stS);pinta();resumoS()});
  a.querySelector('input').onchange=e=>{const f=e.target.files[0];if(!f)return;const o=new Image();o.onload=()=>{const c=document.createElement('canvas');c.width=300;c.height=Math.round(300*o.height/o.width);c.getContext('2d').drawImage(o,0,0,c.width,c.height);imgS[i]=c.toDataURL('image/jpeg',.75);poeS(i,'',imgS[i]);gravar('mcu-series-img',imgS);URL.revokeObjectURL(o.src)};o.src=URL.createObjectURL(f)};
@@ -156,4 +156,63 @@ function aba(n){
 menuBtn.onclick=e=>{e.stopPropagation();menu.hidden=!menu.hidden;menuBtn.setAttribute('aria-expanded',String(!menu.hidden))};
 menu.onclick=e=>{const b=e.target.closest('button');if(b)aba(b.dataset.a);e.stopPropagation()};
 document.addEventListener('click',()=>{menu.hidden=true;menuBtn.setAttribute('aria-expanded','false')});
+
+/* ---- Pesquisa ---- */
+const busca=document.getElementById('busca'),semres=document.getElementById('semres');
+const norm=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+function filtra(){
+ const q=norm(busca.value.trim());let nf=0,ns=0;
+ const marca=(art,txt)=>{art.hidden=!!q&&!norm(txt).includes(q);return !art.hidden};
+ [...lista.children].forEach((art,pos)=>{const i=ORDEM[pos];if(marca(art,F[i]+' '+EN[i]))nf++});
+ [...listaS.children].forEach((art,i)=>{if(marca(art,SER[i][0]+' '+SER[i][1]))ns++});
+ if(q){const aqui=lista.hidden?ns:nf,outra=lista.hidden?nf:ns;if(aqui===0&&outra>0)aba(lista.hidden?'filmes':'series')}
+ semres.hidden=!q||(nf+ns)>0;
+}
+busca.addEventListener('input',filtra);
+/* ---- Onde assistir ---- */
+const SERV=[[/disney/i,'https://www.disneyplus.com'],[/netflix/i,'https://www.netflix.com'],[/prime|amazon/i,'https://www.primevideo.com'],[/apple/i,'https://tv.apple.com'],[/max/i,'https://www.max.com'],[/youtube/i,'https://www.youtube.com/movies'],[/google/i,'https://play.google.com/store/movies'],[/globoplay/i,'https://globoplay.globo.com'],[/paramount/i,'https://www.paramountplus.com'],[/claro/i,'https://www.clarovideo.com'],[/telecine/i,'https://www.telecineplay.com.br'],[/microsoft/i,'https://www.microsoft.com/store/movies-and-tv'],[/vivo/i,'https://vivoplay.com.br']];
+const GRUPOS=[['flatrate','Assinatura'],['free','Grátis'],['ads','Grátis com anúncios'],['rent','Alugar'],['buy','Comprar']];
+const provCache={};
+async function json(u){return (await fetch(u)).json()}
+async function descobre(k,nome,ano,tv){
+ const b='https://api.themoviedb.org/3/search/',q=encodeURIComponent(nome);
+ if(tv){const f=(await json(`${b}tv?api_key=${k}&language=pt-BR&first_air_date_year=${ano}&query=${q}`)).results?.[0];if(f)return['tv',f.id]}
+ const f=(await json(`${b}movie?api_key=${k}&language=pt-BR&primary_release_year=${ano}&query=${q}`)).results?.[0];
+ return f?['movie',f.id]:null;
+}
+function pinta_onde(caixa,br){
+ caixa.textContent='';
+ const grupos=GRUPOS.filter(([g])=>br&&br[g]&&br[g].length);
+ if(!grupos.length){caixa.textContent='Nenhuma opção encontrada no Brasil agora.';return}
+ grupos.forEach(([g,rot])=>{
+  const d=document.createElement('div');d.className='grupo';
+  const t=document.createElement('b');t.textContent=rot+': ';d.append(t);
+  br[g].forEach((p,n)=>{
+   const m=SERV.find(([re])=>re.test(p.provider_name));
+   const a=document.createElement('a');a.textContent=p.provider_name;a.target='_blank';a.rel='noopener';a.href=m?m[1]:(br.link||'https://www.justwatch.com/br');
+   if(n)d.append(' · ');d.append(a);
+  });
+  caixa.append(d);
+ });
+}
+async function ondeAssistir(art){
+ const caixa=art.querySelector('.ondebox');
+ if(!caixa.hidden){caixa.hidden=true;return}
+ caixa.hidden=false;caixa.textContent='Buscando...';
+ const serie=art.parentElement===listaS,idx=[...art.parentElement.children].indexOf(art);
+ const i=serie?idx:ORDEM[idx],k=MINHA_CHAVE||chave.value.trim();
+ const nome=serie?SER[i][1]:EN[i],ano=serie?SER[i][2]:ANO[i],chaveC=(serie?'s':'f')+i;
+ if(!k){caixa.textContent='Não foi possível buscar agora.';return}
+ try{
+  if(!provCache[chaveC]){
+   const r=await descobre(k,nome,ano,serie);
+   if(!r){caixa.textContent='Nenhuma opção encontrada no Brasil agora.';return}
+   const d=await json(`https://api.themoviedb.org/3/${r[0]}/${r[1]}/watch/providers?api_key=${k}`);
+   provCache[chaveC]=d.results?.BR||{};
+  }
+  pinta_onde(caixa,provCache[chaveC]);
+ }catch(e){caixa.textContent='Não foi possível buscar agora.'}
+}
+document.addEventListener('click',e=>{const b=e.target.closest('.onde');if(b)ondeAssistir(b.closest('article'))});
+document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.classList&&e.target.classList.contains('onde')){e.preventDefault();ondeAssistir(e.target.closest('article'))}});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});

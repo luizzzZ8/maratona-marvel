@@ -1,11 +1,11 @@
 {
- "name": "Maratona Marvel",
- "short_name": "Maratona",
+ "name": "Cronomarvel",
+ "short_name": "Cronomarvel",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",
- "background_color": "#10162a",
- "theme_color": "#e3222f",
+ "background_color": "#06100b",
+ "theme_color": "#06100b",
  "lang": "pt-BR",
  "icons": [
   {
