@@ -10,13 +10,13 @@ function resumo(){
  const n=39,c=OP.map(([k])=>F.slice(0,n).filter((_,i)=>st[i]===k).length);
  const p=x=>Math.round(x/n*100)+'%';
  barra.innerHTML=OP.map(([k],j)=>`<div style="width:${c[j]/n*100}%;background:var(--${k})"></div>`).join('');
- document.getElementById('resumo').textContent=`Filmes assistidos: ${c[0]}/${n}. Assisti ${p(c[0])}, não vi ${p(c[1])}, não sei ${p(c[2])}. Sem marcar: ${n-c[0]-c[1]-c[2]} de ${n} já lançados.`;
+ placar(c,n);
 }
 const ORDEM=[...F.keys()];
 ORDEM.splice(1,0,...ORDEM.splice(36,1));
 ORDEM.forEach((i,pos)=>{
  const t=F[i],a=document.createElement('article'),fim=i===39;
- a.innerHTML=`<label><span class="capa" style="--h:${i*47%360}"><b>${pos+1}</b><i aria-hidden="true">${CAPA[i]}</i>Trocar imagem</span><input type="file" accept="image/*" aria-label="Pôster de ${t}"></label><h2>${t}</h2><p class="data">${i===39?'Estreia':'Lançamento'}: ${DATAS[i]}<br>A história se passa em: ${ANOS[i]}</p>${fim?'':'<span class="onde" role="button" tabindex="0">Onde assistir</span><div class="ondebox" hidden></div>'}<a class="busca" target="_blank" rel="noopener" href="https://www.google.com/search?tbm=isch&q=${encodeURIComponent(t.split(' (')[0]+' pôster oficial')}">Buscar pôster</a><div class="op">${fim?'':OP.map(([k,r])=>`<button data-k="${k}" style="--c:var(--${k})">${r}</button>`).join('')}</div>`;
+ a.innerHTML=`<label><span class="capa" style="--h:${i*47%360}"><b>${pos+1}</b><i aria-hidden="true">${CAPA[i]}</i>Trocar imagem</span><input type="file" accept="image/*" aria-label="Pôster de ${t}"></label><h2>${t}</h2><p class="data">${i===39?'Estreia':'Lançamento'}: ${DATAS[i]}<br>A história se passa em: ${ANOS[i]}</p>${fim?'':'<div class="acoes"><span class="onde" role="button" tabindex="0">Onde assistir</span><span class="crit" role="button" tabindex="0">Minha crítica</span></div><div class="ondebox" hidden></div><div class="critbox" hidden></div>'}<a class="busca" target="_blank" rel="noopener" href="https://www.google.com/search?tbm=isch&q=${encodeURIComponent(t.split(' (')[0]+' pôster oficial')}">Buscar pôster</a><div class="op">${fim?'':OP.map(([k,r])=>`<button data-k="${k}" style="--c:var(--${k})">${r}</button>`).join('')}</div>`;
  const poe=src=>{const l=a.querySelector('label');let m=l.querySelector('img');if(!m){m=new Image();m.alt='Pôster de '+t;l.append(m)}m.src=src};
  const pinta=()=>{a.dataset.s=st[i]||'';a.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===st[i]))};
  a.querySelectorAll('button').forEach(b=>b.onclick=()=>{st[i]=st[i]===b.dataset.k?'':b.dataset.k;gravar('mcu-status',st);pinta();resumo()});
@@ -123,7 +123,7 @@ function poeS(i,caminho,src){
 }
 SER.forEach((x,i)=>{
  const a=document.createElement('article');
- a.innerHTML=`<label><span class="capa" style="--h:${(i*47+120)%360}"><b>${i+1}</b><i aria-hidden="true">${x[5]}</i>Trocar imagem</span><input type="file" accept="image/*" aria-label="Pôster de ${x[0]}"></label><h2>${x[0]}</h2><p class="data">Estreia: ${x[3]}<br>A história se passa em: ${x[4]}</p><span class="onde" role="button" tabindex="0">Onde assistir</span><div class="ondebox" hidden></div><div class="op">${OP.map(([k,r])=>`<button data-k="${k}" style="--c:var(--${k})">${r}</button>`).join('')}</div>`;
+ a.innerHTML=`<label><span class="capa" style="--h:${(i*47+120)%360}"><b>${i+1}</b><i aria-hidden="true">${x[5]}</i>Trocar imagem</span><input type="file" accept="image/*" aria-label="Pôster de ${x[0]}"></label><h2>${x[0]}</h2><p class="data">Estreia: ${x[3]}<br>A história se passa em: ${x[4]}</p><div class="acoes"><span class="onde" role="button" tabindex="0">Onde assistir</span><span class="crit" role="button" tabindex="0">Minha crítica</span></div><div class="ondebox" hidden></div><div class="critbox" hidden></div><div class="op">${OP.map(([k,r])=>`<button data-k="${k}" style="--c:var(--${k})">${r}</button>`).join('')}</div>`;
  const pinta=()=>{a.dataset.s=stS[i]||'';a.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===stS[i]))};
  a.querySelectorAll('button').forEach(b=>b.onclick=()=>{stS[i]=stS[i]===b.dataset.k?'':b.dataset.k;gravar('mcu-series-status',stS);pinta();resumoS()});
  a.querySelector('input').onchange=e=>{const f=e.target.files[0];if(!f)return;const o=new Image();o.onload=()=>{const c=document.createElement('canvas');c.width=300;c.height=Math.round(300*o.height/o.width);c.getContext('2d').drawImage(o,0,0,c.width,c.height);imgS[i]=c.toDataURL('image/jpeg',.75);poeS(i,'',imgS[i]);gravar('mcu-series-img',imgS);URL.revokeObjectURL(o.src)};o.src=URL.createObjectURL(f)};
@@ -135,7 +135,7 @@ function resumoS(){
  const n=SER.length,c=OP.map(([k])=>SER.filter((_,i)=>stS[i]===k).length);
  const p=x=>Math.round(x/n*100)+'%';
  barra.innerHTML=OP.map(([k],j)=>`<div style="width:${c[j]/n*100}%;background:var(--${k})"></div>`).join('');
- document.getElementById('resumo').textContent=`Séries assistidas: ${c[0]}/${n}. Assisti ${p(c[0])}, não vi ${p(c[1])}, não sei ${p(c[2])}. Sem marcar: ${n-c[0]-c[1]-c[2]} de ${n}.`;
+ placar(c,n);
 }
 async function posterSeries(k){
  for(const [i,x] of SER.entries()){
@@ -151,7 +151,7 @@ function aba(n){
  lista.hidden=n!=='filmes';listaS.hidden=n!=='series';
  menu.querySelectorAll('button').forEach(b=>b.setAttribute('aria-current',b.dataset.a===n));
  menu.hidden=true;menuBtn.setAttribute('aria-expanded','false');
- n==='filmes'?resumo():resumoS();window.scrollTo(0,0);
+ n==='filmes'?resumo():resumoS();textoIntro(n);window.scrollTo(0,0);
 }
 menuBtn.onclick=e=>{e.stopPropagation();menu.hidden=!menu.hidden;menuBtn.setAttribute('aria-expanded',String(!menu.hidden))};
 menu.onclick=e=>{const b=e.target.closest('button');if(b)aba(b.dataset.a);e.stopPropagation()};
@@ -215,4 +215,56 @@ async function ondeAssistir(art){
 }
 document.addEventListener('click',e=>{const b=e.target.closest('.onde');if(b)ondeAssistir(b.closest('article'))});
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.classList&&e.target.classList.contains('onde')){e.preventDefault();ondeAssistir(e.target.closest('article'))}});
+
+/* ---- Textos por aba e placar ---- */
+function textoIntro(n){
+ document.getElementById('intro-txt').textContent=n==='series'
+  ?`${SER.length} séries da Marvel em ordem cronológica aproximada. Em cada uma, marque se você já assistiu (Assisti), se ainda não viu (Não vi) ou se não sabe (Não sei). Toque na capa para trocar a imagem.`
+  :`${F.length} filmes da Marvel na ordem cronológica da história. Em cada um, marque se você já assistiu (Assisti), se ainda não viu (Não vi) ou se não sabe (Não sei). Toque na capa para trocar a imagem.`;
+}
+textoIntro('filmes');
+function placar(c,n){
+ const p=Math.round(c[0]/n*100),falta=n-c[0]-c[1]-c[2];
+ document.getElementById('nSim').textContent=c[0];
+ document.getElementById('nNao').textContent=c[1];
+ document.getElementById('nDuv').textContent=c[2];
+ document.getElementById('resumo').textContent=`${c[0]} de ${n} assistidos (${p}%)`+(falta>0?` · faltam marcar ${falta}`:'');
+}
+/* ---- Minha crítica (nota de 0 a 10 + comentário), salva neste aparelho ---- */
+const crit=ler('mcu-criticas');
+const nomeNota=v=>String(v).replace('.',',');
+function chaveCrit(art){const serie=art.parentElement===listaS,idx=[...art.parentElement.children].indexOf(art);return (serie?'s':'f')+(serie?idx:ORDEM[idx])}
+function pintaNota(art){
+ const c=crit[chaveCrit(art)],ac=art.querySelector('.acoes');if(!ac)return;
+ let b=ac.querySelector('.nota');
+ if(c&&c.nota!=null){if(!b){b=document.createElement('span');b.className='nota';ac.append(b)}b.textContent='★ '+nomeNota(c.nota)}
+ else if(b)b.remove();
+}
+function abreCrit(art){
+ const box=art.querySelector('.critbox');
+ if(!box.hidden){box.hidden=true;return}
+ const k=chaveCrit(art),c=crit[k]||{};
+ box.textContent='';
+ const l1=document.createElement('label');l1.className='cl';l1.textContent='Sua nota (0 a 10)';
+ const nota=document.createElement('input');nota.type='text';nota.inputMode='decimal';nota.maxLength=4;nota.placeholder='ex.: 8,5';nota.value=c.nota!=null?nomeNota(c.nota):'';nota.setAttribute('aria-label','Sua nota de 0 a 10');
+ const l2=document.createElement('label');l2.className='cl';l2.textContent='O que você achou?';
+ const txt=document.createElement('textarea');txt.maxLength=500;txt.rows=3;txt.value=c.txt||'';txt.placeholder='Escreva sua crítica...';txt.setAttribute('aria-label','Sua crítica');
+ const salva=document.createElement('span');salva.className='cbtn ok';salva.setAttribute('role','button');salva.tabIndex=0;salva.textContent='Salvar';
+ const apaga=document.createElement('span');apaga.className='cbtn';apaga.setAttribute('role','button');apaga.tabIndex=0;apaga.textContent='Apagar';
+ const msg=document.createElement('span');msg.className='cmsg';
+ const faz=()=>{
+  let v=parseFloat(String(nota.value).replace(',','.'));
+  if(isNaN(v))v=null;else v=Math.min(10,Math.max(0,Math.round(v*2)/2));
+  const t=txt.value.trim();
+  if(v==null&&!t){delete crit[k]}else crit[k]={nota:v,txt:t,ts:Date.now()};
+  gravar('mcu-criticas',crit);pintaNota(art);msg.textContent='Salvo!';setTimeout(()=>{msg.textContent=''},1500);
+ };
+ const limpa=()=>{delete crit[k];gravar('mcu-criticas',crit);nota.value='';txt.value='';pintaNota(art);msg.textContent='Apagado.';setTimeout(()=>{msg.textContent=''},1500)};
+ const tecla=f=>e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();f()}};
+ salva.onclick=faz;salva.onkeydown=tecla(faz);apaga.onclick=limpa;apaga.onkeydown=tecla(limpa);
+ box.append(l1,nota,l2,txt,salva,apaga,msg);box.hidden=false;
+}
+document.addEventListener('click',e=>{const b=e.target.closest('.crit');if(b)abreCrit(b.closest('article'))});
+document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.classList&&e.target.classList.contains('crit')){e.preventDefault();abreCrit(e.target.closest('article'))}});
+[...lista.children].forEach(pintaNota);[...listaS.children].forEach(pintaNota);
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
