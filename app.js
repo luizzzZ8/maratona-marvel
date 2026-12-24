@@ -218,9 +218,11 @@ document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.tar
 
 /* ---- Textos por aba e placar ---- */
 function textoIntro(n){
- document.getElementById('intro-txt').textContent=n==='series'
-  ?`${SER.length} séries da Marvel em ordem cronológica aproximada. Em cada uma, marque se você já assistiu (Assisti), se ainda não viu (Não vi) ou se não sabe (Não sei). Toque na capa para trocar a imagem.`
-  :`${F.length} filmes da Marvel na ordem cronológica da história. Em cada um, marque se você já assistiu (Assisti), se ainda não viu (Não vi) ou se não sabe (Não sei). Toque na capa para trocar a imagem.`;
+ const el=document.getElementById('intro-txt'),serie=n==='series';
+ const c=(cls,txt)=>{const s=document.createElement('span');s.className=cls;s.textContent=txt;return s};
+ el.textContent='';
+ el.append(serie?`${SER.length} séries da Marvel em ordem cronológica aproximada. `:`${F.length} filmes da Marvel na ordem cronológica da história. `,
+  serie?'Em cada uma, marque se você já assistiu (':'Em cada um, marque se você já assistiu (',c('c-sim','Assisti'),'), se ainda não viu (',c('c-nao','Não vi'),') ou se não sabe (',c('c-duv','Não sei'),'). Toque na capa para trocar a imagem.');
 }
 textoIntro('filmes');
 function placar(c,n){
@@ -285,4 +287,29 @@ function abreCrit(art){
 document.addEventListener('click',e=>{const b=e.target.closest('.crit');if(b)abreCrit(b.closest('article'))});
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.classList&&e.target.classList.contains('crit')){e.preventDefault();abreCrit(e.target.closest('article'))}});
 [...lista.children].forEach(pintaNota);[...listaS.children].forEach(pintaNota);
+
+/* ---- Voltar ao topo (setinha) ---- */
+(function(){
+ const b=document.createElement('span');b.id='subir';b.setAttribute('role','button');b.tabIndex=0;b.setAttribute('aria-label','Voltar ao topo');
+ b.innerHTML='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2fd47a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg>';
+ document.body.appendChild(b);
+ let anim=0;
+ const mostra=()=>b.classList.toggle('on',window.scrollY>420);
+ window.addEventListener('scroll',mostra,{passive:true});mostra();
+ const para=()=>{anim++};
+ ['wheel','touchstart','keydown'].forEach(ev=>window.addEventListener(ev,para,{passive:true}));
+ function sobe(){
+  const ini=window.scrollY;if(ini<=0)return;
+  const id=++anim,dur=Math.min(1100,Math.max(450,ini*0.35)),t0=performance.now();
+  const passo=agora=>{
+   if(id!==anim)return;
+   const t=Math.min(1,(agora-t0)/dur),e=t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+   window.scrollTo(0,ini*(1-e));
+   if(t<1)requestAnimationFrame(passo);
+  };
+  requestAnimationFrame(passo);
+ }
+ b.addEventListener('click',sobe);
+ b.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();sobe()}});
+})();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});

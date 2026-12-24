@@ -117,3 +117,8 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;box
 .amdmtopo{display:flex;align-items:center;gap:10px;margin-bottom:8px}
 .amdmtopo .cbtn{margin:0}
 #amDM select{width:100%;margin-top:8px;padding:10px;border-radius:10px;border:1px solid #2fd47a55;background:#0c1a13;color:var(--tx);font:inherit}
+
+.c-sim{color:#5ee6a4;font-weight:700}.c-nao{color:#ff7d91;font-weight:700}.c-duv{color:#f2c14e;font-weight:700}
+#subir{position:fixed;right:14px;bottom:calc(16px + env(safe-area-inset-bottom,0px));width:44px;height:44px;border-radius:50%;background:#0b1d14cc;border:1px solid #2fd47a66;display:grid;place-items:center;opacity:0;pointer-events:none;transform:translateY(12px);transition:opacity .3s,transform .3s;z-index:4;cursor:pointer;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+#subir.on{opacity:.8;pointer-events:auto;transform:none}
+#subir:active{opacity:1}
