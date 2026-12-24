@@ -83,3 +83,20 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;box
 .cbtn{display:inline-block;margin:8px 6px 0 0;padding:6px 12px;border:1px solid #8886;border-radius:14px;font-size:.8rem;cursor:pointer}
 .cbtn.ok{background:#1d7a4d;border-color:#1d7a4d;color:#fff}
 .cmsg{font-size:.8rem;color:#5ee6a4}
+#amigos{max-width:700px;margin:0 auto;padding:16px}
+.atit{font:900 1.6rem/1.1 "Arial Black",Impact,sans-serif;color:var(--doom);margin:8px 0}
+.asub{font-weight:700;margin:16px 0 6px;color:var(--tx)}
+.amsub{margin:0;font-size:.85rem;color:var(--mu)}
+.amlista{display:flex;flex-direction:column;gap:8px;font-size:.9rem;color:var(--mu)}
+.amchat{max-height:42vh;overflow-y:auto;padding:8px;border:1px solid #2fd47a26;border-radius:10px;background:#0a1710}
+.amcard,.amsg{padding:8px 10px;border-radius:10px;background:#0e1d15;border:1px solid #2fd47a1f;text-align:left;color:var(--tx)}
+.amsg.meu{background:#12392a;border-color:#2fd47a55}
+.amnome{font-weight:700}.amnota{color:#f2c14e;font-weight:700}.amdata{font-size:.75rem;color:var(--mu)}
+.amtxt{margin-top:4px;white-space:pre-wrap;word-break:break-word;color:var(--tx)}
+.amediaa{font-weight:700;color:#f2c14e;margin-bottom:4px}
+.amEnvio{display:flex;gap:8px;align-items:center;margin-top:8px}
+.amEnvio input{flex:1;padding:10px 12px;border-radius:20px;border:1px solid #2fd47a55;background:#0c1a13;color:var(--tx);font:inherit}
+.amEnvio .cbtn{margin:0}
+.critbox .pub{display:flex;gap:8px;align-items:center;margin:8px 0 0;color:var(--tx)}
+.critbox input[type=checkbox]{width:auto}
+.amigosbox{margin-top:10px;padding-top:8px;border-top:1px dashed #2fd47a33;font-size:.8rem;color:var(--mu);text-align:left}

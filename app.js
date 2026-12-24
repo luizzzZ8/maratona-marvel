@@ -252,17 +252,35 @@ function abreCrit(art){
  const salva=document.createElement('span');salva.className='cbtn ok';salva.setAttribute('role','button');salva.tabIndex=0;salva.textContent='Salvar';
  const apaga=document.createElement('span');apaga.className='cbtn';apaga.setAttribute('role','button');apaga.tabIndex=0;apaga.textContent='Apagar';
  const msg=document.createElement('span');msg.className='cmsg';
+ const lp=document.createElement('label');lp.className='cl pub';
+ const cb=document.createElement('input');cb.type='checkbox';cb.checked=(c.nota!=null||c.txt)?!!c.pub:true;cb.setAttribute('aria-label','Compartilhar com os amigos');
+ lp.append(cb,document.createTextNode(' Compartilhar com os amigos'));
+ const am=document.createElement('div');am.className='amigosbox';
  const faz=()=>{
+  const antes=!!(crit[k]&&crit[k].pub);
   let v=parseFloat(String(nota.value).replace(',','.'));
   if(isNaN(v))v=null;else v=Math.min(10,Math.max(0,Math.round(v*2)/2));
   const t=txt.value.trim();
-  if(v==null&&!t){delete crit[k]}else crit[k]={nota:v,txt:t,ts:Date.now()};
-  gravar('mcu-criticas',crit);pintaNota(art);msg.textContent='Salvo!';setTimeout(()=>{msg.textContent=''},1500);
+  let apagou=false;
+  if(v==null&&!t){delete crit[k];apagou=true}else crit[k]={nota:v,txt:t,pub:cb.checked,ts:Date.now()};
+  gravar('mcu-criticas',crit);pintaNota(art);
+  const fim=m=>{msg.textContent=m;setTimeout(()=>{msg.textContent=''},2500)};
+  const hook=apagou?window.onCriticaApagada:window.onCriticaSalva;
+  if(!hook){fim('Salvo!');return}
+  msg.textContent='Salvando...';
+  Promise.resolve(apagou?hook(k,antes):hook(k,crit[k],antes)).then(()=>fim(!apagou&&cb.checked?'Salvo e compartilhado!':'Salvo!')).catch(()=>fim('Salvo no aparelho. Não deu para compartilhar agora.'));
  };
- const limpa=()=>{delete crit[k];gravar('mcu-criticas',crit);nota.value='';txt.value='';pintaNota(art);msg.textContent='Apagado.';setTimeout(()=>{msg.textContent=''},1500)};
+ const limpa=()=>{
+  const antes=!!(crit[k]&&crit[k].pub);
+  delete crit[k];gravar('mcu-criticas',crit);nota.value='';txt.value='';pintaNota(art);
+  const fim=m=>{msg.textContent=m;setTimeout(()=>{msg.textContent=''},2500)};
+  if(!window.onCriticaApagada){fim('Apagado.');return}
+  Promise.resolve(window.onCriticaApagada(k,antes)).then(()=>fim('Apagado.')).catch(()=>fim('Apagado no aparelho. Não deu para apagar online agora.'));
+ };
  const tecla=f=>e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();f()}};
  salva.onclick=faz;salva.onkeydown=tecla(faz);apaga.onclick=limpa;apaga.onkeydown=tecla(limpa);
- box.append(l1,nota,l2,txt,salva,apaga,msg);box.hidden=false;
+ box.append(l1,nota,l2,txt,lp,salva,apaga,msg,am);box.hidden=false;
+ if(window.preencheAmigos)window.preencheAmigos(k,am);
 }
 document.addEventListener('click',e=>{const b=e.target.closest('.crit');if(b)abreCrit(b.closest('article'))});
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.classList&&e.target.classList.contains('crit')){e.preventDefault();abreCrit(e.target.closest('article'))}});

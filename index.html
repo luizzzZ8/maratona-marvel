@@ -16,7 +16,7 @@
 <button id="perfil" aria-label="Editar perfil"></button>
 <dialog id="entrada"><p>Qual é o seu nome?</p><input id="nome" maxlength="30" aria-label="Seu nome"><p>Foto de perfil (opcional)</p><label class="escolher" for="foto">Escolher foto</label><input id="foto" type="file" accept="image/*" aria-label="Foto de perfil"><div id="ajuste" hidden><canvas id="previa" width="192" height="192"></canvas><span>Zoom<input id="zoom" type="range" min="1" max="3" step="0.01"></span><span>Lados<input id="px" type="range" min="0" max="1" step="0.01"></span><span>Altura<input id="py" type="range" min="0" max="1" step="0.01"></span></div><button id="entrar">Salvar</button></dialog>
 <button id="menuBtn" aria-label="Menu" aria-expanded="false"><span></span><span></span><span></span></button>
-<nav id="menu" hidden><button data-a="filmes" aria-current="true">Filmes</button><button data-a="series">Séries</button></nav>
+<nav id="menu" hidden><button data-a="filmes" aria-current="true">Filmes</button><button data-a="series">Séries</button><button data-a="amigos">Amigos</button></nav>
 <header>
 <h1>Maratona Marvel</h1>
 <p id="intro-txt"></p>
@@ -25,8 +25,10 @@
 <div id="topo"><div id="placar"><div class="blk sim"><b id="nSim">0</b><span>Assisti</span></div><div class="blk nao"><b id="nNao">0</b><span>Não vi</span></div><div class="blk duv"><b id="nDuv">0</b><span>Não sei</span></div></div><div id="barra"></div><p id="resumo" aria-live="polite"></p></div>
 </header>
 <main id="lista"></main>
+<section id="amigos" hidden></section>
 <footer style="max-width:1000px;margin:auto;padding:16px;font-size:.85rem">Dados e pôsteres: TMDB. This product uses the TMDB API but is not endorsed or certified by TMDB. Onde assistir: dados do JustWatch.</footer>
 <script src="app.js"></script>
+<script src="amigos.js"></script>
 <script src="jarvis.js"></script>
 </body>
 </html>
