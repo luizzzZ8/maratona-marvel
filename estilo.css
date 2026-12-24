@@ -100,3 +100,20 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;box
 .critbox .pub{display:flex;gap:8px;align-items:center;margin:8px 0 0;color:var(--tx)}
 .critbox input[type=checkbox]{width:auto}
 .amigosbox{margin-top:10px;padding-top:8px;border-top:1px dashed #2fd47a33;font-size:.8rem;color:var(--mu);text-align:left}
+
+.amtabs{display:flex;gap:8px;margin:10px 0}
+.amtab{padding:8px 16px;border-radius:18px;border:1px solid #2fd47a55;color:var(--mu);cursor:pointer;font-weight:700}
+.amtab.on{background:#1d7a4d;border-color:#1d7a4d;color:#fff}
+.ambadge{display:inline-block;margin-left:6px;min-width:18px;padding:0 5px;border-radius:9px;background:#c42f45;color:#fff;font-size:.72rem;line-height:18px}
+.amrow{display:flex;align-items:center;gap:10px;padding:8px 10px;margin:6px 0;border-radius:10px;background:#0e1d15;border:1px solid #2fd47a1f;text-align:left}
+.aminfo{flex:1;min-width:0;word-break:break-word;color:var(--tx)}
+.amtag{font-size:.75rem;color:var(--mu)}
+.amacoes{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;align-items:center}
+.amacoes .cbtn{margin:0}
+.amok{font-size:.8rem;color:#5ee6a4}
+.cbtn.perigo{background:#c42f45;border-color:#c42f45;color:#fff}
+.av{flex:none;width:42px;height:42px;border-radius:50%;overflow:hidden;background:#1d7a4d;color:#fff;display:grid;place-items:center;font-weight:800}
+.av img{width:100%;height:100%;object-fit:cover}
+.amdmtopo{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.amdmtopo .cbtn{margin:0}
+#amDM select{width:100%;margin-top:8px;padding:10px;border-radius:10px;border:1px solid #2fd47a55;background:#0c1a13;color:var(--tx);font:inherit}
