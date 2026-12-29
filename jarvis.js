@@ -3,7 +3,7 @@ var FRASE='Olá, eu sou o Jarvis. O que deseja assistir hoje, fã da Marvel? Est
 var NOME_CENTRO='NEVEX';
 var velho=document.getElementById('intro');if(velho)velho.remove();
 var el=document.createElement('div');el.id='jv-intro';
-el.innerHTML='<canvas id="jv-hud"></canvas><p id="jv-txt" aria-live="polite"></p><p id="jv-dica" hidden>Toque no centro para ativar o Jarvis</p><div id="jv-esc" hidden><button data-a="filmes">Filmes</button><button data-a="series">Séries</button></div><button id="jv-pular">Pular</button><p id="jv-ver">Mark 10</p><p id="jv-erro"></p><audio id="jv-voz" preload="auto"><source src="jarvis.mp3"><source src="jarvis.m4a"><source src="jarvis.ogg"><source src="jarvis.wav"></audio>';
+el.innerHTML='<canvas id="jv-hud"></canvas><p id="jv-txt" aria-live="polite"></p><p id="jv-dica" hidden>Toque no centro para ativar o Jarvis</p><div id="jv-esc" hidden><button data-a="filmes">Filmes</button><button data-a="series">Séries</button></div><button id="jv-pular">Pular</button><p id="jv-ver">Mark 12</p><p id="jv-erro"></p><audio id="jv-voz" preload="auto"><source src="jarvis.mp3"><source src="jarvis.m4a"><source src="jarvis.ogg"><source src="jarvis.wav"></audio>';
 document.body.appendChild(el);
 var $=function(i){return document.getElementById(i)};
 var cv=$('jv-hud'),g=cv.getContext('2d'),txt=$('jv-txt'),dica=$('jv-dica'),esc=$('jv-esc'),pular=$('jv-pular'),erro=$('jv-erro'),voz=$('jv-voz');
@@ -34,9 +34,13 @@ function parar(){try{voz.pause()}catch(e){}try{speechSynthesis.cancel()}catch(e)
 function terminar(){if(feito||etapa!=='saudacao')return;feito=true;fala=false;txt.textContent=FRASE;txt.className='fim';esc.hidden=false;pular.hidden=true;dica.hidden=true;esperaToque=false}
 function sair(){
  if(etapa==='saida')return;etapa='saida';fala=false;parar();
- try{if(typeof aba==='function')aba(escolha)}catch(x){erro.textContent='Erro: '+x.message}
  txt.textContent=frase;txt.className='fim';
- el.classList.add('sai');setTimeout(function(){cancelAnimationFrame(raf);el.remove()},1100);
+ /* 1) a lista é montada ainda escondida atrás da abertura */
+ try{if(typeof aba==='function')aba(escolha)}catch(x){erro.textContent='Erro: '+x.message}
+ /* 2) desenha um último quadro "carregado" e para o desenho, que era o que pesava */
+ cancelAnimationFrame(raf);nivel=1;for(var i=0;i<NB;i++)bandas[i]=.9;quadro(performance.now());cancelAnimationFrame(raf);
+ /* 3) só então anima, usando apenas tamanho, giro e transparência */
+ requestAnimationFrame(function(){requestAnimationFrame(function(){el.classList.add('sai');setTimeout(function(){el.remove()},1300)})});
 }
 function escolher(a){
  if(etapa!=='saudacao')return;etapa='resposta';escolha=a;

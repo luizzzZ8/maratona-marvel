@@ -141,3 +141,5 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;box
 .chip{padding:7px 14px;border-radius:18px;border:1px solid #2fd47a55;color:var(--mu);font-size:.85rem;cursor:pointer;font-weight:700}
 .chip.on{background:#1d7a4d;border-color:#1d7a4d;color:#fff}
 #nivel{margin:4px 0 0;font-size:.85rem;font-weight:700;color:#f2c14e}
+.amuid{margin:6px 0;padding:8px;border-radius:8px;background:#0e1d15;color:var(--tx);font-family:monospace;word-break:break-all;user-select:all}
+.amadm{margin-top:14px}

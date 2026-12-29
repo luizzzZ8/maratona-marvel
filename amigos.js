@@ -126,7 +126,27 @@ function atualizaCodigo(){
  if(el){el.hidden=false;el.textContent='Seu código de amizade: '+c}
  var m=$('amMeuCod');if(m)m.textContent=c;
 }
-function atualizaAbaAdmin(){var t=sec.querySelector('.amtab[data-p=admin]');if(t)t.hidden=!admin}
+function atualizaAbaAdmin(){
+ var t=sec.querySelector('.amtab[data-p=admin]');if(t)t.hidden=!admin;
+ var m=menu.querySelector('button[data-a=admin]');
+ if(admin&&!m){m=document.createElement('button');m.setAttribute('data-a','admin');m.textContent='Admin';menu.appendChild(m)}
+ if(m)m.hidden=!admin;
+}
+/* explica por que o Admin aparece ou não neste aparelho */
+async function verificaAdmin(){
+ var out=$('amAdmMsg');if(!out)return;out.textContent='Verificando...';
+ try{
+  var b=await base();
+  admin=!!(await b.souAdmin());atualizaAbaAdmin();
+  out.textContent='';
+  if(admin){out.textContent='Você é o administrador. A opção Admin está no menu e nesta aba.';return}
+  out.append(linha('',['O Firebase respondeu, mas não existe um documento com o seu ID dentro da coleção admins. O ID do documento tem que ser exatamente este:']),
+   linha('amuid',[b.uid]),botao('Copiar ID','ok',function(){copiar(b.uid,'ID copiado.')}));
+ }catch(e){
+  var cod=e&&e.code?e.code:'';
+  out.textContent=String(cod).indexOf('permission-denied')>=0?'O Firebase bloqueou a leitura. As regras novas (regras-firestore.txt) ainda não foram publicadas.':'Não consegui verificar agora'+(cod?' ('+cod+')':'')+'. Confira a internet e tente de novo.';
+ }
+}
 
 /* ---------- peças de tela ---------- */
 function setStatus(t){var s=$('amStatus');if(s)s.textContent=t}
@@ -157,7 +177,7 @@ function monta(){
  sec.innerHTML='<p class="atit">Amigos</p><p id="amStatus" class="amsub"></p>'
  +'<div class="amtabs"><span class="amtab on" data-p="geral" role="button" tabindex="0">Geral</span><span class="amtab" data-p="pessoas" role="button" tabindex="0">Pessoas<b id="amBadge" class="ambadge" hidden></b></span><span class="amtab" data-p="admin" role="button" tabindex="0" hidden>Admin</span></div>'
  +'<div id="amGeral"><p class="asub">Críticas dos amigos</p><div id="amFeed" class="amlista"></div><p class="asub">Chat geral</p><div id="amChat" class="amlista amchat"></div><div class="amEnvio"><input id="amTxt" maxlength="300" placeholder="Escreva uma mensagem" aria-label="Mensagem do chat"><span id="amEnviar" class="cbtn ok" role="button" tabindex="0">Enviar</span></div></div>'
- +'<div id="amPessoas" hidden><div class="ammeu">Seu código: <b id="amMeuCod">...</b> <span id="amCopiaCod" class="cbtn" role="button" tabindex="0">Copiar</span></div><p class="amsub">Passe o seu código para um amigo, ou digite o nome ou o código dele abaixo.</p><div class="amEnvio"><input id="amBusca" maxlength="30" placeholder="Nome ou código do amigo" aria-label="Nome ou código do amigo" autocomplete="off"><span id="amIr" class="cbtn ok" role="button" tabindex="0">Buscar</span></div><div id="amRes" class="amlista"></div><div id="amLista"></div></div>'
+ +'<div id="amPessoas" hidden><div class="ammeu">Seu código: <b id="amMeuCod">...</b> <span id="amCopiaCod" class="cbtn" role="button" tabindex="0">Copiar</span></div><p class="amsub">Passe o seu código para um amigo, ou digite o nome ou o código dele abaixo.</p><div class="amEnvio"><input id="amBusca" maxlength="30" placeholder="Nome ou código do amigo" aria-label="Nome ou código do amigo" autocomplete="off"><span id="amIr" class="cbtn ok" role="button" tabindex="0">Buscar</span></div><div id="amRes" class="amlista"></div><div id="amLista"></div><p class="amsub amadm"><span id="amSouAdm" class="amlink" role="button" tabindex="0">Sou o administrador?</span></p><div id="amAdmMsg" class="amsub"></div></div>'
  +'<div id="amDM" hidden></div><div id="amPerfil" hidden></div><div id="amAdmin" hidden></div>';
  var envia=async function(){
   var t=$('amTxt').value.trim();if(!t)return;
@@ -172,6 +192,8 @@ function monta(){
  $('amBusca').addEventListener('input',function(){clearTimeout(timer);timer=setTimeout(function(){busca(false)},450)});
  $('amBusca').onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();clearTimeout(timer);busca(true)}};
  $('amIr').onclick=function(){busca(true)};
+ $('amSouAdm').onclick=verificaAdmin;
+ $('amSouAdm').onkeydown=function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();verificaAdmin()}};
  $('amCopiaCod').onclick=function(){if(back)copiar(codigo(back.uid),'Código copiado: '+codigo(back.uid))};
  atualizaAbaAdmin();atualizaCodigo();
 }
@@ -399,7 +421,8 @@ function abrirAmigos(){
  monta();setStatus('Conectando...');
  conecta().then(function(b){
   setStatus('Conectado como '+nomeAtual()+' · seu código: '+codigo(b.uid));
-  atualizaCodigo();atualizaCriticas();atualizaChat();desenhaPessoas();var c=$('amChat');if(c)c.scrollTop=c.scrollHeight;
+  atualizaCodigo();atualizaCriticas();atualizaChat();desenhaPessoas();
+  if(b.souAdmin)b.souAdmin().then(function(v){admin=!!v;atualizaAbaAdmin()}).catch(function(){});var c=$('amChat');if(c)c.scrollTop=c.scrollHeight;
  }).catch(function(){setStatus(bloqueado?'Seu acesso foi bloqueado pelo administrador.':'Não foi possível conectar. Verifique a internet e abra a aba de novo.')});
 }
 
@@ -438,10 +461,11 @@ setTimeout(function(){if(typeof eu!=='undefined'&&eu&&eu.nome)base().catch(funct
 var abaOrig=window.aba;
 var ESCONDE=['topo','buscaBox','intro-txt'];
 window.aba=function(n){
+ var item=n;if(n==='admin'){n='amigos';painel='admin'}else if(n==='amigos'&&painel==='admin')painel='geral';
  if(n!=='amigos'){fechaDM(true);sec.hidden=true;ESCONDE.forEach(function(i){$(i).hidden=false});return abaOrig(n)}
  lista.hidden=true;listaS.hidden=true;listaX.hidden=true;chipsX.hidden=true;sec.hidden=false;
  ESCONDE.forEach(function(i){$(i).hidden=true});
- menu.querySelectorAll('button').forEach(function(b){b.setAttribute('aria-current',b.dataset.a===n)});
+ menu.querySelectorAll('button').forEach(function(b){b.setAttribute('aria-current',b.dataset.a===item)});
  menu.hidden=true;menuBtn.setAttribute('aria-expanded','false');
  window.scrollTo(0,0);abrirAmigos();
  if(montado)mostraPainel(painel==='pessoas'||painel==='admin'?painel:'geral');

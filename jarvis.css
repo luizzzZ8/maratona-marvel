@@ -1,6 +1,6 @@
-#jv-intro{position:fixed;inset:0;z-index:30;background:radial-gradient(circle at 50% 40%,#0c2a2e,#03080f 70%);color:#d9fff0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:16px;text-align:center;transition:opacity 1s ease .1s;overflow:auto}
+#jv-intro{position:fixed;inset:0;z-index:30;background:radial-gradient(circle at 50% 40%,#0c2a2e,#03080f 70%);color:#d9fff0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:16px;text-align:center;transition:opacity 1.1s ease .15s;will-change:opacity;overflow:auto}
 #jv-intro.sai{opacity:0}
-#jv-hud{display:block;flex:none;transition:transform 1.1s cubic-bezier(.6,0,.3,1),filter 1.1s}
+#jv-hud{display:block;flex:none;transition:transform 1.2s cubic-bezier(.45,0,.2,1),opacity 1.2s ease;will-change:transform,opacity;transform:translateZ(0)}
 #jv-txt{font:600 clamp(.95rem,3.8vw,1.2rem)/1.45 system-ui,sans-serif;max-width:560px;min-height:7em;margin:0;text-shadow:0 0 10px #3dffb088}
 #jv-txt::after{content:"▌";margin-left:2px;animation:jvp 1s steps(1) infinite}
 #jv-txt.fim::after{display:none}
@@ -16,5 +16,6 @@
 #jv-dica{margin:0;font:700 1rem system-ui,sans-serif;color:#3dffb0;text-shadow:0 0 10px #3dffb0;animation:jvd 1.4s ease-in-out infinite}
 @keyframes jvd{50%{opacity:.35}}
 #jv-txt,#jv-ver{transition:opacity .6s,transform .6s}
-#jv-intro.sai #jv-hud{transform:scale(2.6) rotate(60deg);filter:brightness(2) blur(2px)}
+#jv-intro.sai #jv-hud{transform:translateZ(0) scale(2.2) rotate(35deg);opacity:0}
 #jv-intro.sai #jv-txt,#jv-intro.sai #jv-ver{opacity:0;transform:translateY(26px)}
+.amadm{margin-top:14px}
