@@ -122,3 +122,17 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;box
 #subir{position:fixed;right:14px;bottom:calc(16px + env(safe-area-inset-bottom,0px));width:44px;height:44px;border-radius:50%;background:#0b1d14cc;border:1px solid #2fd47a66;display:grid;place-items:center;opacity:0;pointer-events:none;transform:translateY(12px);transition:opacity .3s,transform .3s;z-index:4;cursor:pointer;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
 #subir.on{opacity:.8;pointer-events:auto;transform:none}
 #subir:active{opacity:1}
+
+.selo{display:inline-block;margin-top:2px;padding:1px 8px;border-radius:10px;border:1px solid #f2c14e88;color:#f2c14e;font-size:.7rem}
+.ammeu{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 12px;border-radius:10px;background:#0e1d15;border:1px solid #2fd47a33;color:var(--tx)}
+.ammeu b{font-size:1.15rem;letter-spacing:.12em;color:#2fd47a}
+.ammeu .cbtn{margin:0}
+.amlink{cursor:pointer;text-decoration:underline dotted #2fd47a88;text-underline-offset:3px}
+.amban{color:#ff7d91;font-size:.75rem}
+.av.grande{width:72px;height:72px;font-size:1.8rem}
+.amperfilhead{display:flex;align-items:center;gap:14px;margin:8px 0 6px;text-align:left}
+.perfstat{margin-top:8px}
+.placar{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:8px}
+.perfacoes{margin:10px 0}
+#meuCodigo{margin:6px 0 10px;font-size:.85rem;color:var(--mu)}
+.amtab[hidden]{display:none!important}

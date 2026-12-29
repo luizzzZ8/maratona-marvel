@@ -2,9 +2,12 @@
 'use strict';
 var CFG={apiKey:"AIzaSyCaBNxGKZrSUTm-dZTz4BdIMbkPZTdgLg8",authDomain:"cronomarvel-578bb.firebaseapp.com",projectId:"cronomarvel-578bb",storageBucket:"cronomarvel-578bb.firebasestorage.app",messagingSenderId:"46974280443",appId:"1:46974280443:web:98243e706fe5462590465e"};
 var BASE=window.AMIGOS_FB_BASE||'https://www.gstatic.com/firebasejs/10.14.1/';
+var P='';
 var sec=document.getElementById('amigos');
-var back=null,conectando=null,criticas=[],chatMsgs=[],montado=false,abertos=[];
-var amizades=[],perfis={},pedidos={},resultados=null,buscaN=0,dmAtual=null,dmUnsub=null,painel='geral',confirmaRem='';
+var back=null,baseP=null,compP=null,ligado=false,admin=false,bloqueado=false;
+var criticas=[],chatMsgs=[],montado=false,abertos=[];
+var amizades=[],perfis={},pedidos={},resultados=null,buscaN=0,dmAtual=null,dmUnsub=null,painel='geral',confirmaRem='',confirmaBan='';
+var todos=[],todosTs=0,banidos={},voltarPara='pessoas';
 var $=function(i){return document.getElementById(i)};
 function nomeAtual(){return (typeof eu!=='undefined'&&eu&&eu.nome)||'Anônimo'}
 function fotoAtual(){var f=typeof eu!=='undefined'&&eu&&eu.foto;return f&&f.length<38000?f:''}
@@ -13,7 +16,21 @@ function tituloDe(k){var n=+k.slice(1);return k[0]==='f'?F[n]:SER[n][0]}
 function quando(ts){var d=new Date(ts);return d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})+' '+d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}
 function nome2(s){return norm(String(s)).replace(/\s+/g,' ').trim()}
 function par(a,b){return a<b?a+'_'+b:b+'_'+a}
-function tag(uid){return '#'+String(uid).slice(-4)}
+function codigo(uid){return String(uid).slice(0,6).toUpperCase()}
+function tag(uid){return '#'+codigo(uid)}
+function hoje(ts){var d=Date.now()-ts;if(d<0)d=0;var m=Math.floor(d/60000);if(m<2)return 'agora';if(m<60)return 'há '+m+' min';var h=Math.floor(m/60);if(h<24)return 'há '+h+' h';var dd=Math.floor(h/24);return 'há '+dd+(dd>1?' dias':' dia')}
+function perto(a,b){ // diferença de no máximo 1 letra
+ if(a===b)return true;if(Math.abs(a.length-b.length)>1||a.length<4)return false;
+ var i=0;while(i<a.length&&i<b.length&&a[i]===b[i])i++;
+ if(a.length===b.length)return a.slice(i+1)===b.slice(i+1);
+ return a.length>b.length?a.slice(i+1)===b.slice(i):b.slice(i+1)===a.slice(i);
+}
+/* ---- números que aparecem no perfil público ---- */
+function contar(ids,mapa){var c={sim:0,nao:0,duv:0};ids.forEach(function(i){var s=mapa[i];if(c[s]!==undefined)c[s]++});c.total=ids.length;return c}
+function stats(){
+ var idsF=[],i;for(i=0;i<F.length;i++)if(i!==39)idsF.push(i);
+ return{filmes:contar(idsF,st),series:contar(SER.map(function(_,k){return k}),stS)};
+}
 
 /* ---------- ligação com o Firebase (carrega só quando precisa) ---------- */
 async function criaFirebase(){
@@ -21,62 +38,81 @@ async function criaFirebase(){
  var A=m[0],Au=m[1],F=m[2];
  var app=A.initializeApp(CFG),auth=Au.getAuth(app),db=F.getFirestore(app);
  var ms=function(x){return x&&x.toMillis?x.toMillis():Date.now()};
+ var perfil=function(id,x){return{uid:id,nome:x.nome,foto:x.foto||'',filmes:x.filmes||null,series:x.series||null,visto:x.visto&&x.visto.toMillis?x.visto.toMillis():0}};
  var o={uid:'',
   init:async function(){
    var u=await new Promise(function(res){var off=Au.onAuthStateChanged(auth,function(x){off();res(x)})});
    if(!u)u=(await Au.signInAnonymously(auth)).user;
    o.uid=u.uid;
   },
-  setPerfil:function(nome,foto){var d={nome:nome,busca:nome2(nome)};if(foto)d.foto=foto;return F.setDoc(F.doc(db,'usuarios',o.uid),d,{merge:true})},
-  buscarUsuarios:async function(q){
-   var s=await F.getDocs(F.query(F.collection(db,'usuarios'),F.where('busca','>=',q),F.where('busca','<=',q+'\uf8ff'),F.limit(20)));
-   return s.docs.map(function(d){var x=d.data();return{uid:d.id,nome:x.nome,foto:x.foto||''}});
-  },
-  usuario:async function(uid){var s=await F.getDoc(F.doc(db,'usuarios',uid));if(!s.exists())return null;var x=s.data();return{uid:uid,nome:x.nome,foto:x.foto||''}},
+  setPerfil:function(nome,foto,st){var d={nome:nome,busca:nome2(nome),visto:F.serverTimestamp()};if(foto)d.foto=foto;if(st){d.filmes=st.filmes;d.series=st.series}return F.setDoc(F.doc(db,P+'usuarios',o.uid),d,{merge:true})},
+  setStats:function(nome,st){return F.setDoc(F.doc(db,P+'usuarios',o.uid),{nome:nome,busca:nome2(nome),visto:F.serverTimestamp(),filmes:st.filmes,series:st.series},{merge:true})},
+  usuario:async function(uid){var s=await F.getDoc(F.doc(db,P+'usuarios',uid));if(!s.exists())return null;return perfil(uid,s.data())},
+  listarUsuarios:async function(){var s=await F.getDocs(F.query(F.collection(db,P+'usuarios'),F.limit(300)));return s.docs.map(function(d){return perfil(d.id,d.data())})},
+  souAdmin:async function(){var s=await F.getDoc(F.doc(db,'admins',o.uid));return s.exists()},
+  banido:async function(){var s=await F.getDoc(F.doc(db,'banidos',o.uid));return s.exists()},
+  listarBanidos:async function(){var s=await F.getDocs(F.collection(db,'banidos'));return s.docs.map(function(d){return d.id})},
+  banir:function(uid){return F.setDoc(F.doc(db,'banidos',uid),{ts:F.serverTimestamp()})},
+  desbanir:function(uid){return F.deleteDoc(F.doc(db,'banidos',uid))},
+  apagarItem:function(col,id){return F.deleteDoc(F.doc(db,P+col,id))},
   assinarCriticas:function(cb){
-   return F.onSnapshot(F.query(F.collection(db,'criticas'),F.orderBy('ts','desc'),F.limit(300)),function(s){
+   return F.onSnapshot(F.query(F.collection(db,P+'criticas'),F.orderBy('ts','desc'),F.limit(300)),function(s){
     cb(s.docs.map(function(d){var x=d.data();return{id:d.id,uid:x.uid,nome:x.nome,chave:x.chave,titulo:x.titulo,nota:x.nota==null?null:x.nota,txt:x.txt||'',ts:ms(x.ts)}}));
    },function(){setStatus('Sem permissão ou sem conexão para ler as críticas.')});
   },
-  salvarCritica:function(c){return F.setDoc(F.doc(db,'criticas',o.uid+'_'+c.chave),{uid:o.uid,nome:c.nome,chave:c.chave,titulo:c.titulo,nota:c.nota,txt:c.txt,ts:F.serverTimestamp()})},
-  apagarCritica:function(chave){return F.deleteDoc(F.doc(db,'criticas',o.uid+'_'+chave))},
+  salvarCritica:function(c){return F.setDoc(F.doc(db,P+'criticas',o.uid+'_'+c.chave),{uid:o.uid,nome:c.nome,chave:c.chave,titulo:c.titulo,nota:c.nota,txt:c.txt,ts:F.serverTimestamp()})},
+  apagarCritica:function(chave){return F.deleteDoc(F.doc(db,P+'criticas',o.uid+'_'+chave))},
   assinarChat:function(cb){
-   return F.onSnapshot(F.query(F.collection(db,'chat'),F.orderBy('ts','desc'),F.limit(60)),function(s){
+   return F.onSnapshot(F.query(F.collection(db,P+'chat'),F.orderBy('ts','desc'),F.limit(60)),function(s){
     cb(s.docs.map(function(d){var x=d.data();return{id:d.id,uid:x.uid,nome:x.nome,txt:x.txt||'',ts:ms(x.ts)}}));
    },function(){setStatus('Sem permissão ou sem conexão para ler o chat.')});
   },
-  enviarMsg:function(nome,txt){return F.addDoc(F.collection(db,'chat'),{uid:o.uid,nome:nome,txt:txt,ts:F.serverTimestamp()})},
+  enviarMsg:function(nome,txt){return F.addDoc(F.collection(db,P+'chat'),{uid:o.uid,nome:nome,txt:txt,ts:F.serverTimestamp()})},
   assinarAmizades:function(cb){
-   return F.onSnapshot(F.query(F.collection(db,'amizades'),F.where('membros','array-contains',o.uid)),function(s){
+   return F.onSnapshot(F.query(F.collection(db,P+'amizades'),F.where('membros','array-contains',o.uid)),function(s){
     cb(s.docs.map(function(d){var x=d.data();return{id:d.id,membros:x.membros,de:x.de,para:x.para,status:x.status}}));
    },function(){setStatus('Sem permissão ou sem conexão para ler os amigos.')});
   },
-  pedirAmizade:function(outro){return F.setDoc(F.doc(db,'amizades',par(o.uid,outro)),{membros:[o.uid,outro].sort(),de:o.uid,para:outro,status:'pendente',ts:F.serverTimestamp()})},
-  aceitarAmizade:function(id){return F.updateDoc(F.doc(db,'amizades',id),{status:'aceito'})},
-  removerAmizade:function(id){return F.deleteDoc(F.doc(db,'amizades',id))},
+  pedirAmizade:function(outro){return F.setDoc(F.doc(db,P+'amizades',par(o.uid,outro)),{membros:[o.uid,outro].sort(),de:o.uid,para:outro,status:'pendente',ts:F.serverTimestamp()})},
+  aceitarAmizade:function(id){return F.updateDoc(F.doc(db,P+'amizades',id),{status:'aceito'})},
+  removerAmizade:function(id){return F.deleteDoc(F.doc(db,P+'amizades',id))},
   assinarDM:function(outro,cb){
-   return F.onSnapshot(F.query(F.collection(db,'dm',par(o.uid,outro),'msgs'),F.orderBy('ts','asc'),F.limit(100)),function(s){
+   return F.onSnapshot(F.query(F.collection(db,P+'dm',par(o.uid,outro),'msgs'),F.orderBy('ts','asc'),F.limit(100)),function(s){
     cb(s.docs.map(function(d){var x=d.data();return{id:d.id,uid:x.uid,txt:x.txt||'',ts:ms(x.ts)}}));
    },function(){setStatus('Sem permissão para abrir esta conversa. Vocês precisam ser amigos.')});
   },
-  enviarDM:function(outro,txt){return F.addDoc(F.collection(db,'dm',par(o.uid,outro),'msgs'),{uid:o.uid,txt:txt,ts:F.serverTimestamp()})}
+  enviarDM:function(outro,txt){return F.addDoc(F.collection(db,P+'dm',par(o.uid,outro),'msgs'),{uid:o.uid,txt:txt,ts:F.serverTimestamp()})}
  };
  return o;
 }
-function conecta(){
- if(back)return Promise.resolve(back);
- if(conectando)return conectando;
- conectando=(async function(){
+/* conexão leve: só entra e atualiza o próprio perfil (código, nome, foto, números) */
+function base(){
+ if(baseP)return baseP;
+ baseP=(async function(){
   var b=window.AMIGOS_BACKEND||await criaFirebase();
   await b.init();back=b;
-  try{await b.setPerfil(nomeAtual(),fotoAtual())}catch(e){}
+  try{if(b.banido&&await b.banido()){bloqueado=true;setStatus('Seu acesso foi bloqueado pelo administrador.');throw new Error('bloqueado')}}catch(e){if(bloqueado)throw e}
+  try{await b.setPerfil(nomeAtual(),fotoAtual(),stats())}catch(e){}
+  try{admin=!!(b.souAdmin&&await b.souAdmin())}catch(e){admin=false}
+  atualizaCodigo();atualizaAbaAdmin();
+  return b;
+ })();
+ baseP.catch(function(){baseP=null});
+ return baseP;
+}
+/* conexão completa: também acompanha críticas, chat e amigos */
+function conecta(){
+ if(ligado)return Promise.resolve(back);
+ if(compP)return compP;
+ compP=(async function(){
+  var b=await base();
   b.assinarCriticas(function(l){criticas=l;atualizaCriticas()});
   b.assinarChat(function(l){chatMsgs=l.slice().reverse();atualizaChat()});
   b.assinarAmizades(function(l){amizades=l;resolvePerfis();desenhaPessoas()});
-  return b;
+  ligado=true;return b;
  })();
- conectando.catch(function(){conectando=null});
- return conectando;
+ compP.catch(function(){compP=null});
+ return compP;
 }
 function resolvePerfis(){
  amizades.forEach(function(a){
@@ -84,31 +120,45 @@ function resolvePerfis(){
   if(u&&!perfis[u]&&!pedidos[u]){pedidos[u]=1;back.usuario(u).then(function(p){perfis[u]=p||{uid:u,nome:'(usuário)',foto:''};desenhaPessoas();if(dmAtual===u)cabecalhoDM()}).catch(function(){delete pedidos[u]})}
  });
 }
+function atualizaCodigo(){
+ if(!back)return;
+ var c=codigo(back.uid),el=$('meuCodigo');
+ if(el){el.hidden=false;el.textContent='Seu código de amizade: '+c}
+ var m=$('amMeuCod');if(m)m.textContent=c;
+}
+function atualizaAbaAdmin(){var t=sec.querySelector('.amtab[data-p=admin]');if(t)t.hidden=!admin}
 
 /* ---------- peças de tela ---------- */
 function setStatus(t){var s=$('amStatus');if(s)s.textContent=t}
 function linha(cls,partes){var d=document.createElement('div');d.className=cls;partes.forEach(function(p){d.append(p)});return d}
 function span(cls,t){var s=document.createElement('span');s.className=cls;s.textContent=t;return s}
 function botao(t,cls,fn){var b=document.createElement('span');b.className='cbtn '+(cls||'');b.setAttribute('role','button');b.tabIndex=0;b.textContent=t;b.onclick=fn;b.onkeydown=function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();fn()}};return b}
-function avatar(u){
- var d=document.createElement('div');d.className='av';
+function avatar(u,grande){
+ var d=document.createElement('div');d.className='av'+(grande?' grande':'');
  if(u&&u.foto){var i=new Image();i.src=u.foto;i.alt='';d.append(i)}else d.textContent=((u&&u.nome)||'?').charAt(0).toUpperCase();
  return d;
 }
 function pessoa(u,acoes){
- var info=linha('aminfo',[span('amnome',u.nome),span('amtag',' '+tag(u.uid))]);
- return linha('amrow',[avatar(u),info,linha('amacoes',acoes)]);
+ var nm=span('amnome amlink',u.nome);nm.setAttribute('role','button');nm.tabIndex=0;nm.onclick=function(){abrirPerfil(u.uid)};
+ var info=linha('aminfo',[nm,span('amtag',' '+tag(u.uid))]);
+ var av=avatar(u);av.style.cursor='pointer';av.onclick=function(){abrirPerfil(u.uid)};
+ return linha('amrow',[av,info,linha('amacoes',[botao('Perfil','',function(){abrirPerfil(u.uid)})].concat(acoes))]);
 }
 function relacao(uid){return amizades.filter(function(a){return a.membros.indexOf(uid)>=0})[0]||null}
+function copiar(txt,msg){
+ var ok=function(){setStatus(msg)};
+ if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(ok).catch(function(){window.prompt('Copie:',txt)});
+ else window.prompt('Copie:',txt);
+}
 
 /* ---------- estrutura da aba ---------- */
 function monta(){
  if(montado)return;montado=true;
  sec.innerHTML='<p class="atit">Amigos</p><p id="amStatus" class="amsub"></p>'
- +'<div class="amtabs"><span class="amtab on" data-p="geral" role="button" tabindex="0">Geral</span><span class="amtab" data-p="pessoas" role="button" tabindex="0">Pessoas<b id="amBadge" class="ambadge" hidden></b></span></div>'
+ +'<div class="amtabs"><span class="amtab on" data-p="geral" role="button" tabindex="0">Geral</span><span class="amtab" data-p="pessoas" role="button" tabindex="0">Pessoas<b id="amBadge" class="ambadge" hidden></b></span><span class="amtab" data-p="admin" role="button" tabindex="0" hidden>Admin</span></div>'
  +'<div id="amGeral"><p class="asub">Críticas dos amigos</p><div id="amFeed" class="amlista"></div><p class="asub">Chat geral</p><div id="amChat" class="amlista amchat"></div><div class="amEnvio"><input id="amTxt" maxlength="300" placeholder="Escreva uma mensagem" aria-label="Mensagem do chat"><span id="amEnviar" class="cbtn ok" role="button" tabindex="0">Enviar</span></div></div>'
- +'<div id="amPessoas" hidden><div class="amEnvio"><input id="amBusca" maxlength="30" placeholder="Buscar pessoa pelo nome" aria-label="Buscar pessoa pelo nome" autocomplete="off"><span id="amIr" class="cbtn ok" role="button" tabindex="0">Buscar</span></div><div id="amRes" class="amlista"></div><div id="amLista"></div></div>'
- +'<div id="amDM" hidden></div>';
+ +'<div id="amPessoas" hidden><div class="ammeu">Seu código: <b id="amMeuCod">...</b> <span id="amCopiaCod" class="cbtn" role="button" tabindex="0">Copiar</span></div><p class="amsub">Passe o seu código para um amigo, ou digite o nome ou o código dele abaixo.</p><div class="amEnvio"><input id="amBusca" maxlength="30" placeholder="Nome ou código do amigo" aria-label="Nome ou código do amigo" autocomplete="off"><span id="amIr" class="cbtn ok" role="button" tabindex="0">Buscar</span></div><div id="amRes" class="amlista"></div><div id="amLista"></div></div>'
+ +'<div id="amDM" hidden></div><div id="amPerfil" hidden></div><div id="amAdmin" hidden></div>';
  var envia=async function(){
   var t=$('amTxt').value.trim();if(!t)return;
   try{var b=await conecta();$('amTxt').value='';await b.enviarMsg(nomeAtual(),t)}catch(e){setStatus('Não foi possível enviar agora.')}
@@ -119,18 +169,24 @@ function monta(){
  sec.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('.amtab');if(t)mostraPainel(t.getAttribute('data-p'))});
  sec.addEventListener('keydown',function(e){if((e.key==='Enter'||e.key===' ')&&e.target.classList&&e.target.classList.contains('amtab')){e.preventDefault();mostraPainel(e.target.getAttribute('data-p'))}});
  var timer=0;
- $('amBusca').addEventListener('input',function(){clearTimeout(timer);timer=setTimeout(busca,450)});
- $('amBusca').onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();clearTimeout(timer);busca()}};
- $('amIr').onclick=busca;
+ $('amBusca').addEventListener('input',function(){clearTimeout(timer);timer=setTimeout(function(){busca(false)},450)});
+ $('amBusca').onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();clearTimeout(timer);busca(true)}};
+ $('amIr').onclick=function(){busca(true)};
+ $('amCopiaCod').onclick=function(){if(back)copiar(codigo(back.uid),'Código copiado: '+codigo(back.uid))};
+ atualizaAbaAdmin();atualizaCodigo();
 }
+var PAINEIS=['amGeral','amPessoas','amDM','amPerfil','amAdmin'];
 function mostraPainel(p){
  painel=p;fechaDM(true);
- $('amGeral').hidden=p!=='geral';$('amPessoas').hidden=p!=='pessoas';$('amDM').hidden=true;
+ PAINEIS.forEach(function(id){var el=$(id);if(el)el.hidden=true});
+ var alvo={geral:'amGeral',pessoas:'amPessoas',admin:'amAdmin'}[p];if(alvo)$(alvo).hidden=false;
  sec.querySelectorAll('.amtab').forEach(function(t){t.classList.toggle('on',t.getAttribute('data-p')===p)});
  if(p==='pessoas')desenhaPessoas();
+ if(p==='admin')desenhaAdmin(true);
 }
 
 /* ---------- Geral: críticas e chat ---------- */
+function lixeira(col,id){return botao('Apagar','perigo',function(){agir(function(b){return b.apagarItem(col,id)})})}
 function atualizaCriticas(){
  var f=$('amFeed');
  if(f){
@@ -138,7 +194,8 @@ function atualizaCriticas(){
   if(!criticas.length)f.textContent='Ainda não há críticas compartilhadas. Abra "Minha crítica" em um filme ou série e marque "Compartilhar com os amigos".';
   criticas.slice(0,50).forEach(function(c){
    var meu=back&&c.uid===back.uid;
-   f.append(linha('amcard',[span('amnome',(meu?'Você':c.nome)+' · '+c.titulo),c.nota!=null?span('amnota',' ★ '+fmtNota(c.nota)):'',span('amdata',' · '+quando(c.ts)),c.txt?linha('amtxt',[c.txt]):'']));
+   var nm=span('amnome amlink',(meu?'Você':c.nome)+' · '+c.titulo);nm.onclick=function(){abrirPerfil(c.uid)};
+   f.append(linha('amcard',[nm,c.nota!=null?span('amnota',' ★ '+fmtNota(c.nota)):'',span('amdata',' · '+quando(c.ts)),c.txt?linha('amtxt',[c.txt]):'',admin?lixeira('criticas',c.id):'']));
   });
  }
  abertos=abertos.filter(function(x){return x.div.isConnected});
@@ -151,22 +208,33 @@ function atualizaChat(){
  if(!chatMsgs.length)c.textContent='Nenhuma mensagem ainda. Diga um oi!';
  chatMsgs.forEach(function(m){
   var meu=back&&m.uid===back.uid;
-  c.append(linha('amsg'+(meu?' meu':''),[span('amnome',(meu?'Você':m.nome)),span('amdata',' · '+quando(m.ts)),linha('amtxt',[m.txt])]));
+  c.append(linha('amsg'+(meu?' meu':''),[span('amnome',(meu?'Você':m.nome)),span('amdata',' · '+quando(m.ts)),linha('amtxt',[m.txt]),admin?lixeira('chat',m.id):'']));
  });
  if(fundo)c.scrollTop=c.scrollHeight;
 }
 
 /* ---------- Pessoas: buscar, pedidos, amigos ---------- */
-async function busca(){
- var q=nome2($('amBusca').value),res=$('amRes'),n=++buscaN;
+async function listaTodos(forca){
+ if(!forca&&todos.length&&Date.now()-todosTs<60000)return todos;
+ todos=await back.listarUsuarios();todosTs=Date.now();return todos;
+}
+async function busca(forca){
+ var raw=$('amBusca').value.trim(),q=nome2(raw),res=$('amRes'),n=++buscaN;
  if(q.length<2){resultados=null;res.textContent=q.length?'Digite pelo menos 2 letras.':'';return}
  res.textContent='Buscando...';
  try{
-  var b=await conecta(),l=await b.buscarUsuarios(q);
+  var b=await conecta(),l=await listaTodos(forca);
   if(n!==buscaN)return;
-  l=l.filter(function(u){return u.uid!==b.uid});
-  l.sort(function(a,c){var ea=nome2(a.nome)===q?0:1,ec=nome2(c.nome)===q?0:1;return ea-ec||nome2(a.nome).localeCompare(nome2(c.nome))});
-  resultados=l;desenhaResultados();
+  var qc=raw.replace(/[^A-Za-z0-9]/g,'').toUpperCase(),out=[];
+  l.forEach(function(u){
+   if(u.uid===b.uid||!u.nome)return;
+   var nm=nome2(u.nome),r=-1;
+   if(qc.length>=4&&codigo(u.uid).replace(/[^A-Z0-9]/g,'').indexOf(qc)===0)r=0;
+   else if(nm===q)r=1;else if(nm.indexOf(q)===0)r=2;else if(nm.indexOf(q)>=0)r=3;else if(perto(nm,q))r=4;
+   if(r>=0)out.push({u:u,r:r});
+  });
+  out.sort(function(a,c){return a.r-c.r||nome2(a.u.nome).localeCompare(nome2(c.u.nome))});
+  resultados=out.map(function(x){return x.u});desenhaResultados();
  }catch(e){res.textContent='Não foi possível buscar agora.'}
 }
 function acoesPara(u){
@@ -180,7 +248,7 @@ async function agir(fn){try{var b=await conecta();await fn(b)}catch(e){setStatus
 function desenhaResultados(){
  var res=$('amRes');if(!res||resultados==null)return;
  res.textContent='';
- if(!resultados.length){res.textContent='Ninguém encontrado com esse nome.';return}
+ if(!resultados.length){res.textContent='Ninguém encontrado. Confira o nome ou peça o código para a pessoa (ele aparece no perfil dela).';return}
  resultados.forEach(function(u){res.append(pessoa(u,acoesPara(u)))});
 }
 function perfilDe(uid){return perfis[uid]||{uid:uid,nome:'Carregando...',foto:''}}
@@ -195,7 +263,7 @@ function desenhaPessoas(){
  var outroDe=function(a){return a.membros.filter(function(x){return x!==back.uid})[0]};
  if(recebidos.length){
   box.append(linha('asub',['Pedidos recebidos']));
-  recebidos.forEach(function(a){var u=perfilDe(outroDe(a));u.uid=outroDe(a);box.append(pessoa(u,[botao('Aceitar','ok',function(){agir(function(b){return b.aceitarAmizade(a.id)})}),botao('Recusar','',function(){agir(function(b){return b.removerAmizade(a.id)})})]))});
+  recebidos.forEach(function(a){var id=outroDe(a),u=perfilDe(id);u.uid=id;box.append(pessoa(u,[botao('Aceitar','ok',function(){agir(function(b){return b.aceitarAmizade(a.id)})}),botao('Recusar','',function(){agir(function(b){return b.removerAmizade(a.id)})})]))});
  }
  box.append(linha('asub',['Meus amigos']));
  if(!amigos.length)box.append(linha('amlista',['Você ainda não tem amigos adicionados. Use a busca acima.']));
@@ -212,6 +280,70 @@ function desenhaPessoas(){
  }
 }
 
+/* ---------- Perfil público ---------- */
+function blocoStats(titulo,s){
+ var d=document.createElement('div');d.className='perfstat';
+ d.append(linha('asub',[titulo]));
+ if(!s){d.append(linha('amlista',['Ainda sem números. A pessoa precisa abrir o app atualizado.']));return d}
+ var pct=s.total?Math.round(s.sim/s.total*100):0;
+ var t=document.createElement('div');t.className='placar';
+ [['sim',s.sim,'Assisti'],['nao',s.nao,'Não vi'],['duv',s.duv,'Não sei']].forEach(function(x){var b=document.createElement('div');b.className='blk '+x[0];var n=document.createElement('b');n.textContent=x[1];var l=document.createElement('span');l.textContent=x[2];b.append(n,l);t.append(b)});
+ d.append(t,linha('amsub',[s.sim+' de '+s.total+' assistidos ('+pct+'%)']));
+ return d;
+}
+async function abrirPerfil(uid){
+ fechaDM(true);
+ var atual=painel==='admin'?'admin':(painel==='geral'?'geral':'pessoas');voltarPara=atual;
+ PAINEIS.forEach(function(id){$(id).hidden=true});
+ var box=$('amPerfil');box.hidden=false;box.textContent='Carregando perfil...';
+ try{
+  var b=await conecta(),u=await b.usuario(uid);
+  if(!u){box.textContent='Perfil não encontrado.';box.prepend(botao('‹ Voltar','',function(){mostraPainel(voltarPara)}));return}
+  box.textContent='';
+  box.append(linha('amdmtopo',[botao('‹ Voltar','',function(){mostraPainel(voltarPara)})]));
+  box.append(linha('amperfilhead',[avatar(u,true),linha('aminfo',[span('amnome',u.nome),span('amtag',' '+tag(uid)),linha('amsub',[u.visto?'Última vez no app: '+hoje(u.visto):'Ainda não registrou acesso'])])]));
+  box.append(blocoStats('Filmes',u.filmes),blocoStats('Séries',u.series));
+  var rel=uid===b.uid?[]:acoesPara(u);
+  if(rel.length)box.append(linha('amacoes perfacoes',rel));
+  var cs=criticas.filter(function(c){return c.uid===uid}).slice(0,10);
+  box.append(linha('asub',['Críticas compartilhadas']));
+  if(!cs.length)box.append(linha('amlista',['Nenhuma crítica compartilhada ainda.']));
+  cs.forEach(function(c){box.append(linha('amcard',[span('amnome',c.titulo),c.nota!=null?span('amnota',' ★ '+fmtNota(c.nota)):'',c.txt?linha('amtxt',[c.txt]):'']))});
+ }catch(e){box.textContent='Não foi possível abrir o perfil agora.';box.prepend(botao('‹ Voltar','',function(){mostraPainel(voltarPara)}))}
+}
+
+/* ---------- Admin ---------- */
+async function desenhaAdmin(recarrega){
+ var box=$('amAdmin');if(!box||!admin)return;
+ if(recarrega)box.textContent='Carregando painel...';
+ try{
+  var b=await conecta(),l=await b.listarUsuarios(),bn=await b.listarBanidos();
+  todos=l;todosTs=Date.now();banidos={};bn.forEach(function(x){banidos[x]=1});
+  l.sort(function(a,c){return (c.visto||0)-(a.visto||0)});
+  var sete=Date.now()-7*86400000,ativos=l.filter(function(u){return u.visto>sete}).length;
+  box.textContent='';
+  box.append(linha('asub',['Painel do administrador']));
+  box.append(linha('amsub',[l.length+' pessoas cadastradas · '+ativos+' ativas nos últimos 7 dias · '+bn.length+' bloqueadas']));
+  box.append(linha('amEnvio',[botao('Atualizar','ok',function(){desenhaAdmin(true)})]));
+  box.append(linha('amsub',['Só aparecem aqui quem abriu o app atualizado e entrou. O número de downloads não dá para saber.']));
+  l.forEach(function(u){
+   var ban=!!banidos[u.uid],eu_=u.uid===b.uid;
+   var nm=span('amnome amlink',u.nome);nm.onclick=function(){abrirPerfil(u.uid)};
+   var rs=function(s,t){return s?s.sim+'/'+s.total:'–'};
+   var info=linha('aminfo',[nm,span('amtag',' '+tag(u.uid)),ban?span('amban',' · bloqueado'):'',linha('amsub',[(u.visto?hoje(u.visto):'sem acesso registrado')+' · Filmes '+rs(u.filmes)+' · Séries '+rs(u.series)])]);
+   var acoes=[botao('Perfil','',function(){abrirPerfil(u.uid)})];
+   if(!eu_){
+    var rot=confirmaBan===u.uid?'Confirmar?':(ban?'Desbloquear':'Bloquear');
+    acoes.push(botao(rot,confirmaBan===u.uid||!ban?'perigo':'ok',function(){
+     if(confirmaBan===u.uid){confirmaBan='';agir(function(bb){return ban?bb.desbanir(u.uid):bb.banir(u.uid)}).then(function(){desenhaAdmin(false)})}
+     else{confirmaBan=u.uid;desenhaAdmin(false)}
+    }));
+   }
+   box.append(linha('amrow',[avatar(u),info,linha('amacoes',acoes)]));
+  });
+ }catch(e){box.textContent='Não foi possível carregar o painel agora.'}
+}
+
 /* ---------- Conversa particular ---------- */
 function fechaDM(silencioso){
  if(dmUnsub){try{dmUnsub()}catch(e){}dmUnsub=null}
@@ -226,7 +358,7 @@ function cabecalhoDM(){
 }
 function abrirDM(uid){
  fechaDM(true);dmAtual=uid;
- $('amGeral').hidden=true;$('amPessoas').hidden=true;
+ PAINEIS.forEach(function(id){$(id).hidden=true});
  var d=$('amDM');d.hidden=false;d.textContent='';
  var topo=linha('amdmtopo',[]);topo.id='amDMtopo';
  var msgs=linha('amlista amchat',[]);msgs.id='amDMmsgs';
@@ -265,16 +397,15 @@ function abrirDM(uid){
 function abrirAmigos(){
  monta();setStatus('Conectando...');
  conecta().then(function(b){
-  setStatus('Conectado como '+nomeAtual()+'.');
-  try{b.setPerfil(nomeAtual(),fotoAtual())}catch(e){}
-  atualizaCriticas();atualizaChat();desenhaPessoas();var c=$('amChat');if(c)c.scrollTop=c.scrollHeight;
- }).catch(function(){setStatus('Não foi possível conectar. Verifique a internet e abra a aba de novo.')});
+  setStatus('Conectado como '+nomeAtual()+' · seu código: '+codigo(b.uid));
+  atualizaCodigo();atualizaCriticas();atualizaChat();desenhaPessoas();var c=$('amChat');if(c)c.scrollTop=c.scrollHeight;
+ }).catch(function(){setStatus(bloqueado?'Seu acesso foi bloqueado pelo administrador.':'Não foi possível conectar. Verifique a internet e abra a aba de novo.')});
 }
 
 /* ---------- amigos dentro de cada filme/série ---------- */
 function desenhaAmigos(div,chave){
  div.textContent='';
- if(!back){div.textContent='Carregando amigos...';return}
+ if(!ligado||!back){div.textContent='Carregando amigos...';return}
  var outros=criticas.filter(function(c){return c.chave===chave&&c.uid!==back.uid});
  if(!outros.length){div.textContent='Ninguém compartilhou crítica deste título ainda.';return}
  var notas=outros.filter(function(c){return c.nota!=null}).map(function(c){return c.nota});
@@ -296,6 +427,11 @@ window.onCriticaApagada=async function(k,antesPub){
  if(antesPub){var b=await conecta();await b.apagarCritica(k)}
  return true;
 };
+/* ---------- números do perfil e código: sincronizam sozinhos ---------- */
+var tStats=0;
+window.onStatusMudou=function(){clearTimeout(tStats);tStats=setTimeout(function(){base().then(function(b){return b.setStats(nomeAtual(),stats())}).catch(function(){})},4000)};
+window.onPerfilSalvo=function(){base().then(function(b){return b.setPerfil(nomeAtual(),fotoAtual(),stats())}).then(atualizaCodigo).catch(function(){})};
+setTimeout(function(){if(typeof eu!=='undefined'&&eu&&eu.nome)base().catch(function(){})},1500);
 
 /* ---------- troca de aba ---------- */
 var abaOrig=window.aba;
@@ -307,6 +443,6 @@ window.aba=function(n){
  menu.querySelectorAll('button').forEach(function(b){b.setAttribute('aria-current',b.dataset.a===n)});
  menu.hidden=true;menuBtn.setAttribute('aria-expanded','false');
  window.scrollTo(0,0);abrirAmigos();
- if(montado)mostraPainel(painel==='pessoas'?'pessoas':'geral');
+ if(montado)mostraPainel(painel==='pessoas'||painel==='admin'?painel:'geral');
 };
 })();
