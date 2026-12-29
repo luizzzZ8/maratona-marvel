@@ -12,7 +12,7 @@ var $=function(i){return document.getElementById(i)};
 function nomeAtual(){return (typeof eu!=='undefined'&&eu&&eu.nome)||'Anônimo'}
 function fotoAtual(){var f=typeof eu!=='undefined'&&eu&&eu.foto;return f&&f.length<38000?f:''}
 function fmtNota(v){return v==null?'':String(v).replace('.',',')}
-function tituloDe(k){var n=+k.slice(1);return k[0]==='f'?F[n]:SER[n][0]}
+function tituloDe(k){var n=+k.slice(1);return k[0]==='f'?F[n]:k[0]==='x'?FORA[n][0]:SER[n][0]}
 function quando(ts){var d=new Date(ts);return d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})+' '+d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}
 function nome2(s){return norm(String(s)).replace(/\s+/g,' ').trim()}
 function par(a,b){return a<b?a+'_'+b:b+'_'+a}
@@ -281,6 +281,7 @@ function desenhaPessoas(){
 }
 
 /* ---------- Perfil público ---------- */
+function nivelTxt(u){if(!u.filmes||!u.series)return 'Nível de fã: ainda sem números';var n=nivelFa(u.filmes.sim+u.series.sim,u.filmes.total+u.series.total);return 'Nível de fã do MCU: '+n.emoji+' '+n.nome+' ('+n.pct+'%)'}
 function blocoStats(titulo,s){
  var d=document.createElement('div');d.className='perfstat';
  d.append(linha('asub',[titulo]));
@@ -301,7 +302,7 @@ async function abrirPerfil(uid){
   if(!u){box.textContent='Perfil não encontrado.';box.prepend(botao('‹ Voltar','',function(){mostraPainel(voltarPara)}));return}
   box.textContent='';
   box.append(linha('amdmtopo',[botao('‹ Voltar','',function(){mostraPainel(voltarPara)})]));
-  box.append(linha('amperfilhead',[avatar(u,true),linha('aminfo',[span('amnome',u.nome),span('amtag',' '+tag(uid)),linha('amsub',[u.visto?'Última vez no app: '+hoje(u.visto):'Ainda não registrou acesso'])])]));
+  box.append(linha('amperfilhead',[avatar(u,true),linha('aminfo',[span('amnome',u.nome),span('amtag',' '+tag(uid)),linha('amsub',[nivelTxt(u)]),linha('amsub',[u.visto?'Última vez no app: '+hoje(u.visto):'Ainda não registrou acesso'])])]));
   box.append(blocoStats('Filmes',u.filmes),blocoStats('Séries',u.series));
   var rel=uid===b.uid?[]:acoesPara(u);
   if(rel.length)box.append(linha('amacoes perfacoes',rel));
@@ -330,7 +331,7 @@ async function desenhaAdmin(recarrega){
    var ban=!!banidos[u.uid],eu_=u.uid===b.uid;
    var nm=span('amnome amlink',u.nome);nm.onclick=function(){abrirPerfil(u.uid)};
    var rs=function(s,t){return s?s.sim+'/'+s.total:'–'};
-   var info=linha('aminfo',[nm,span('amtag',' '+tag(u.uid)),ban?span('amban',' · bloqueado'):'',linha('amsub',[(u.visto?hoje(u.visto):'sem acesso registrado')+' · Filmes '+rs(u.filmes)+' · Séries '+rs(u.series)])]);
+   var info=linha('aminfo',[nm,span('amtag',' '+tag(u.uid)),ban?span('amban',' · bloqueado'):'',linha('amsub',[(u.visto?hoje(u.visto):'sem acesso registrado')+' · Filmes '+rs(u.filmes)+' · Séries '+rs(u.series)]),linha('amsub',[nivelTxt(u)])]);
    var acoes=[botao('Perfil','',function(){abrirPerfil(u.uid)})];
    if(!eu_){
     var rot=confirmaBan===u.uid?'Confirmar?':(ban?'Desbloquear':'Bloquear');
@@ -438,7 +439,7 @@ var abaOrig=window.aba;
 var ESCONDE=['topo','buscaBox','intro-txt'];
 window.aba=function(n){
  if(n!=='amigos'){fechaDM(true);sec.hidden=true;ESCONDE.forEach(function(i){$(i).hidden=false});return abaOrig(n)}
- lista.hidden=true;listaS.hidden=true;sec.hidden=false;
+ lista.hidden=true;listaS.hidden=true;listaX.hidden=true;chipsX.hidden=true;sec.hidden=false;
  ESCONDE.forEach(function(i){$(i).hidden=true});
  menu.querySelectorAll('button').forEach(function(b){b.setAttribute('aria-current',b.dataset.a===n)});
  menu.hidden=true;menuBtn.setAttribute('aria-expanded','false');
