@@ -37,19 +37,6 @@ window.addEventListener('appinstalled',function(){instalar.remove();aviso.textCo
 /* ---------- Número da ordem nas capas (Filmes e Séries) ---------- */
 ['lista','listaS'].forEach(function(id){var m=document.getElementById(id);if(m)Array.prototype.forEach.call(m.children,function(a,i){a.dataset.n=i+1})});
 
-/* ---------- Abrir "Onde assistir"/"Minha crítica" sem esticar o cartão do lado ---------- */
-function ajusta(){
- Array.prototype.forEach.call(document.querySelectorAll('main'),function(m){
-  var c=Array.prototype.slice.call(m.children);
-  c.forEach(function(a){a.classList.remove('solto')});
-  var linhas=c.filter(function(a){return a.querySelector('.ondebox:not([hidden]),.critbox:not([hidden]),.epbox:not([hidden])')}).map(function(a){return a.offsetTop});
-  c.forEach(function(a){if(linhas.indexOf(a.offsetTop)>-1)a.classList.add('solto')});
- });
-}
-var obs=new MutationObserver(ajusta);
-Array.prototype.forEach.call(document.querySelectorAll('main'),function(m){obs.observe(m,{subtree:true,attributes:true,attributeFilter:['hidden']})});
-window.addEventListener('resize',ajusta);
-
 /* ---------- Tutorial de instalação ---------- */
 function el(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt)e.textContent=txt;return e}
 function botao(txt,cls,fn){var d=el('div',cls,txt);d.setAttribute('role','button');d.tabIndex=0;d.onclick=fn;d.onkeydown=function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();fn()}};return d}

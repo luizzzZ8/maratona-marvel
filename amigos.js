@@ -521,4 +521,8 @@ window.aba=function(n){
  window.scrollTo(0,0);abrirAmigos();
  if(montado)mostraPainel(painel==='pessoas'||painel==='admin'||painel==='ranking'?painel:'geral');
 };
+window.perfilLink={
+ uid:function(){return back&&back.uid},
+ abre:function(uid){var m=Array.prototype.filter.call(document.querySelectorAll('#menu button'),function(x){return x.textContent.trim()==='Amigos'})[0];if(m)m.click();abrirPerfil(uid)}
+};
 })();

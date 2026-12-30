@@ -75,7 +75,7 @@ if(cod){
  var falha=function(){ret.textContent='Seu código: '+codigo()};
  var copiar=function(){copia(codigo(),function(){ret.textContent='Código copiado!'},falha)};
  box.append(bt('📋 Copiar código','cbtn',copiar),bt('🔗 Enviar código','cbtn',function(){
-  var x='Me adiciona na Maratona Marvel! Meu código: '+codigo()+' https://luizzzz8.github.io/maratona-marvel/';
+  var x='Me adiciona na Maratona Marvel! Meu código: '+codigo()+' https://luizzzz8.github.io/maratona-marvel/'+(window.perfilLink&&perfilLink.uid()?'?perfil='+encodeURIComponent(perfilLink.uid()):'');
   if(navigator.share)navigator.share({text:x}).catch(function(){});else copia(x,function(){ret.textContent='Convite copiado!'},falha);
  }));
  cod.after(box,ret);
