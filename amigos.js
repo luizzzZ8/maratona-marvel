@@ -322,7 +322,7 @@ function desenhaPessoas(){
 /* ---------- Ranking geral ---------- */
 var rankSoAmigos=false;
 function totalVisto(u){return (u.filmes?u.filmes.sim:0)+(u.series?u.series.sim:0)+(u.fora?u.fora.sim:0)}
-function selos(u){var t=span('amselos','');(u.destaque||[]).forEach(function(id){var c=window.Conquistas&&Conquistas.info(id);if(c){var x=span('',c[1]);x.title=c[2];t.append(x)}});return t}
+function selos(u){var t=span('amselos','');(u.destaque||[]).forEach(function(id){var c=window.Conquistas&&Conquistas.info(id);if(c){var x=span('selinho r-'+c[5],c[1]);x.title=c[2]+' ('+Conquistas.raridades[c[5]]+')';t.append(x)}});return t}
 async function desenhaRanking(){
  var box=$('amRanking');if(!box)return;
  if(!box.firstChild)box.textContent='Carregando ranking...';
@@ -372,9 +372,9 @@ async function abrirPerfil(uid){
   box.append(linha('amperfilhead comcapa',[avatar(u,true),linha('aminfo',[span('amnome',u.nome),span('amtag',' '+tag(uid)),linha('amsub',[nivelTxt(u)]),linha('amsub',[u.visto?'Última vez no app: '+hoje(u.visto):'Ainda não registrou acesso'])])]));
   var tags=linha('ptags',[]);if(u.adm)tags.append(span('selo','Admin do app'));
   tags.append(span('selo',u.amigos+(u.amigos===1?' amigo':' amigos')));box.append(tags);
-  if((u.destaque||[]).length){var vit=linha('pvitrine',[]);u.destaque.forEach(function(id){var c=window.Conquistas&&Conquistas.info(id);if(c)vit.append(linha('conq tem',[span('ic',c[1]),span('',c[2])]))});box.append(vit)}
+  if((u.destaque||[]).length){var vit=linha('pvitrine',[]);u.destaque.forEach(function(id){var c=window.Conquistas&&Conquistas.info(id);if(c)vit.append(linha('conq tem r-'+c[5],[span('ic',c[1]),span('',c[2]),span('rar',Conquistas.raridades[c[5]])]))});box.append(vit)}
   box.append(blocoStats('Filmes',u.filmes),blocoStats('Séries',u.series),blocoStats('Fora do MCU',u.fora));
-  if((u.conq||[]).length){box.append(linha('asub',['Conquistas ('+u.conq.length+')']));var todas=linha('ptags',[]);u.conq.forEach(function(id){var c=window.Conquistas&&Conquistas.info(id);if(c)todas.append(span('selo',c[1]+' '+c[2]))});box.append(todas)}
+  if((u.conq||[]).length){box.append(linha('asub',['Conquistas ('+u.conq.length+')']));var todas=linha('ptags',[]);u.conq.forEach(function(id){var c=window.Conquistas&&Conquistas.info(id);if(c)todas.append(span('selo r-'+c[5],c[1]+' '+c[2]+' · '+Conquistas.raridades[c[5]]))});box.append(todas)}
   var rel=uid===b.uid?[]:acoesPara(u);
   if(rel.length)box.append(linha('amacoes perfacoes',rel));
   var cs=criticas.filter(function(c){return c.uid===uid}).slice(0,10);

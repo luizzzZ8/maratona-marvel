@@ -178,3 +178,19 @@ dialog#entrada{width:min(360px,94vw);max-height:90vh;padding:16px}
 .amtabs{flex-wrap:wrap}
 .amtab{padding:8px 13px}
 .amperfilhead.comcapa .aminfo{padding-top:36px}
+
+/* ---- raridades das conquistas ---- */
+.r-comum{--r:#b8c2bd}.r-rara{--r:#5aa9ff}.r-epica{--r:#c08bff}.r-lendaria{--r:#f2c14e}.r-mitica{--r:#ff5c7a}
+.conq.tem[class*="r-"]{border-color:var(--r);background:color-mix(in srgb,var(--r) 12%,#0a1710)}
+.conq .rar{display:block;font-style:normal;font-size:.62rem;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--r)}
+.conq.on[class*="r-"]{box-shadow:0 0 0 2px var(--r),0 0 14px var(--r)}
+.conq.tem.r-mitica{animation:mitica 2.4s ease-in-out infinite alternate}
+@keyframes mitica{from{box-shadow:0 0 4px #ff5c7a66}to{box-shadow:0 0 16px #ff5c7a,0 0 4px #c08bff}}
+.rleg{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;margin-bottom:8px}
+.rleg span{font-size:.68rem;font-weight:800;padding:2px 8px;border-radius:10px;border:1px solid var(--r);color:var(--r)}
+.selo[class*="r-"]{border-color:var(--r);color:var(--r)}
+.selinho{display:inline-block;padding:1px 3px;margin-right:4px;border-radius:8px;border:1px solid var(--r);letter-spacing:0}
+.pescolhe{display:block;margin:0 0 8px;text-align:center}
+.pprev{height:96px;border-radius:10px;background-size:cover;background-position:center;border:1px solid #2fd47a55;margin-bottom:8px}
+.pslide{display:block;font-size:.85rem;margin-bottom:4px}.pslide input{display:block;width:100%}
+.peditor{border-top:1px dashed #2fd47a33;border-bottom:1px dashed #2fd47a33;padding-bottom:10px}
