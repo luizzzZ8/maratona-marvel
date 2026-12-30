@@ -143,3 +143,38 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;box
 #nivel{margin:4px 0 0;font-size:.85rem;font-weight:700;color:#f2c14e}
 .amuid{margin:6px 0;padding:8px;border-radius:8px;background:#0e1d15;color:var(--tx);font-family:monospace;word-break:break-all;user-select:all}
 .amadm{margin-top:14px}
+
+/* ---- perfil, conquistas e ranking ---- */
+dialog#entrada{width:min(360px,94vw);max-height:90vh;padding:16px}
+.ptitulo{margin:0 0 10px;font-weight:800;font-size:1.15rem;outline:none}
+.pcapa{position:relative;height:110px;border-radius:12px;background:linear-gradient(135deg,#134a31,#06100b);background-size:cover;background-position:center}
+#entrada .pcapa{margin-bottom:44px}
+.pav{position:absolute;left:50%;bottom:-36px;transform:translateX(-50%);width:76px;height:76px;border-radius:50%;border:3px solid #2fd47a;background:#1d7a4d;color:#fff;display:grid;place-items:center;font-size:1.8rem;font-weight:800;overflow:hidden}
+.pav img{width:100%;height:100%;object-fit:cover}
+.pbotoes{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}.pbotoes .cbtn{margin:0}
+.peditor{margin-top:12px}
+.poculto{display:none!important}
+.prot{margin:14px 0 4px;font-weight:700}
+.pnivel{margin:4px 0 8px;font-weight:800;color:#f2c14e}
+.pnums{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.pnums div{padding:6px 2px;border-radius:10px;background:#0a1710;border:1px solid #2fd47a26}.pnums b{display:block;font-size:1.15rem;color:#5ee6a4}.pnums span{font-size:.65rem;color:var(--mu)}
+.pdica{margin:0 0 8px;font-size:.75rem;color:var(--mu)}
+.pconq{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:12px}
+.conq{padding:8px 4px;border-radius:10px;border:1px solid #8883;background:#0a1710;text-align:center;opacity:.5}
+.conq b{display:block;font-size:1.5rem}.conq span{display:block;font-size:.7rem;font-weight:700}.conq small{display:block;font-size:.6rem;color:var(--mu)}
+.conq.tem{opacity:1;border-color:#f2c14e66;cursor:pointer}
+.conq.on{background:#f2c14e26;border-color:#f2c14e;box-shadow:0 0 0 1px #f2c14e}
+.pfechar{margin-top:8px;display:block;text-align:center}
+.amperfilhead.comcapa{margin-top:-30px;position:relative;align-items:flex-end;padding:0 10px}
+.ptags{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.pvitrine{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0}
+.pvitrine .conq{cursor:default}.pvitrine .ic{font-size:1.8rem}
+.amrow{flex-wrap:wrap}
+.amrow .amacoes{width:100%;justify-content:flex-start}
+.aminfo{min-width:150px}
+.rank .pos{min-width:34px;font-size:1.2rem;font-weight:800;text-align:center}
+.rank.eu{border-color:#f2c14e88;background:#f2c14e14}
+.amselos{display:block;font-size:1.1rem;letter-spacing:4px}
+.amtabs{flex-wrap:wrap}
+.amtab{padding:8px 13px}
+.amperfilhead.comcapa .aminfo{padding-top:36px}
