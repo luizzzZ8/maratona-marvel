@@ -145,7 +145,7 @@ function atualizaCodigo(){
 function atualizaAbaAdmin(){
  var t=sec.querySelector('.amtab[data-p=admin]');if(t)t.hidden=!admin;
  var m=menu.querySelector('button[data-a=admin]');
- if(admin&&!m){m=document.createElement('button');m.setAttribute('data-a','admin');m.textContent='Admin';menu.appendChild(m)}
+ if(admin&&!m){m=document.createElement('button');m.setAttribute('data-a','admin');m.textContent='Admin';menu.insertBefore(m,menu.querySelector('button[data-a=ranking]'))}
  if(m)m.hidden=!admin;
 }
 /* explica por que o Admin aparece ou não neste aparelho */
@@ -191,7 +191,7 @@ function copiar(txt,msg){
 function monta(){
  if(montado)return;montado=true;
  sec.innerHTML='<p class="atit">Amigos</p><p id="amStatus" class="amsub"></p>'
- +'<div class="amtabs"><span class="amtab on" data-p="geral" role="button" tabindex="0">Geral</span><span class="amtab" data-p="pessoas" role="button" tabindex="0">Pessoas<b id="amBadge" class="ambadge" hidden></b></span><span class="amtab" data-p="ranking" role="button" tabindex="0">Ranking</span><span class="amtab" data-p="admin" role="button" tabindex="0" hidden>Admin</span></div>'
+ +'<div class="amtabs"><span class="amtab on" data-p="geral" role="button" tabindex="0">Geral</span><span class="amtab" data-p="pessoas" role="button" tabindex="0">Pessoas<b id="amBadge" class="ambadge" hidden></b></span><span class="amtab" data-p="admin" role="button" tabindex="0" hidden>Admin</span><span class="amtab" data-p="ranking" role="button" tabindex="0">Ranking</span></div>'
  +'<div id="amGeral"><p class="asub">Críticas dos amigos</p><div id="amFeed" class="amlista"></div><p class="asub">Chat geral</p><div id="amChat" class="amlista amchat"></div><div class="amEnvio"><input id="amTxt" maxlength="300" placeholder="Escreva uma mensagem" aria-label="Mensagem do chat"><span id="amEnviar" class="cbtn ok" role="button" tabindex="0">Enviar</span></div></div>'
  +'<div id="amPessoas" hidden><div class="ammeu">Seu código: <b id="amMeuCod">...</b> <span id="amCopiaCod" class="cbtn" role="button" tabindex="0">Copiar</span></div><p class="amsub">Passe o seu código para um amigo, ou digite o nome ou o código dele abaixo.</p><div class="amEnvio"><input id="amBusca" maxlength="30" placeholder="Nome ou código do amigo" aria-label="Nome ou código do amigo" autocomplete="off"><span id="amIr" class="cbtn ok" role="button" tabindex="0">Buscar</span></div><div id="amRes" class="amlista"></div><div id="amLista"></div><p class="amsub amadm"><span id="amSouAdm" class="amlink" role="button" tabindex="0">Sou o administrador?</span></p><div id="amAdmMsg" class="amsub"></div></div>'
  +'<div id="amDM" hidden></div><div id="amPerfil" hidden></div><div id="amAdmin" hidden></div><div id="amRanking" hidden></div>';
@@ -508,9 +508,9 @@ window.salvaCapa=function(img){base().then(function(b){return b.setCapa(img)}).c
 setTimeout(function(){if(typeof eu!=='undefined'&&eu&&eu.nome)base().catch(function(){})},1500);
 
 /* ---------- troca de aba ---------- */
-(function(){var am=menu.querySelector('button[data-a=amigos]');if(!am||menu.querySelector('button[data-a=ranking]'))return;var m=document.createElement('button');m.setAttribute('data-a','ranking');m.textContent='Ranking';menu.insertBefore(m,am)})();
+(function(){var am=menu.querySelector('button[data-a=amigos]');if(!am||menu.querySelector('button[data-a=ranking]'))return;var m=document.createElement('button');m.setAttribute('data-a','ranking');m.textContent='Ranking';menu.insertBefore(m,am.nextSibling)})();
 var abaOrig=window.aba;
-var ESCONDE=['topo','buscaBox','intro-txt'];
+var ESCONDE=['topo','buscaBox','intro-txt','continuar'];
 window.aba=function(n){
  var item=n;if(n==='admin'||n==='ranking'){painel=n;n='amigos'}else if(n==='amigos'&&(painel==='admin'||painel==='ranking'))painel='geral';
  if(n!=='amigos'){fechaDM(true);sec.hidden=true;ESCONDE.forEach(function(i){$(i).hidden=false});return abaOrig(n)}

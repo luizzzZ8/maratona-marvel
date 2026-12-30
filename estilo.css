@@ -194,3 +194,28 @@ dialog#entrada{width:min(360px,94vw);max-height:90vh;padding:16px}
 .pprev{height:96px;border-radius:10px;background-size:cover;background-position:center;border:1px solid #2fd47a55;margin-bottom:8px}
 .pslide{display:block;font-size:.85rem;margin-bottom:4px}.pslide input{display:block;width:100%}
 .peditor{border-top:1px dashed #2fd47a33;border-bottom:1px dashed #2fd47a33;padding-bottom:10px}
+
+/* ---- próximo que falta ver + instalar/compartilhar ---- */
+#continuar{display:inline-block;margin:10px auto 0;padding:9px 18px;border-radius:20px;border:1px solid #2fd47a88;color:#2fd47a;font-weight:700;font-size:.9rem;cursor:pointer}
+article.pulsa{animation:pulsa .65s ease-in-out 4}
+@keyframes pulsa{50%{box-shadow:0 0 0 3px #f2c14e,0 0 22px #f2c14e}}
+#menu{overflow-y:auto}
+#menuExtra{margin-top:auto;padding-top:14px;border-top:1px solid #2fd47a33}
+.mitem{color:#cfe9da;font-weight:700;font-size:1rem;padding:10px 0;cursor:pointer}
+#menuAviso{margin:4px 0 0;font-size:.8rem;color:#8fae9c;word-break:break-word}
+/* ---- celular: dois títulos por linha, sem encolher a tela ---- */
+@media (max-width:600px){
+ main{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:8px}
+ main h2{font-size:.9rem;margin:8px 8px 6px;overflow-wrap:anywhere}
+ .data{font-size:.72rem;margin:0 8px 8px}
+ .capa{padding:8px;font-size:.8rem}.capa b{font-size:1.6rem}.capa i{font-size:3.4rem}
+ .acoes{margin:0 6px 6px;gap:4px}
+ .acoes .onde,.acoes .crit{flex:1 1 100%;text-align:center;padding:7px 4px;font-size:.76rem}
+ .busca{margin:0 8px 8px;font-size:.76rem}
+ .op{gap:3px;padding:0 5px 8px}
+ .op button{min-width:0;padding:9px 0;font-size:.68rem;white-space:nowrap}
+ .ondebox,.critbox{margin:0 5px 8px;padding:6px;font-size:.76rem}
+ .critbox .cbtn{padding:6px 8px;margin-right:4px}
+ .selo{font-size:.63rem;padding:1px 5px}
+ .blk{padding:5px 2px}.blk b{display:inline;font-size:1.15rem;margin-right:4px}
+}

@@ -341,7 +341,7 @@ function nivelGeral(){
 }
 function placar(c,n){
  const p=n?Math.round(c[0]/n*100):0,falta=n-c[0]-c[1]-c[2];
- try{const nv=nivelGeral(),el=document.getElementById('nivel');if(el)el.textContent=`Nível de fã do MCU: ${nv.emoji} ${nv.nome} (${nv.pct}%)`}catch(e){}
+ try{const nv=nivelGeral(),el=document.getElementById('nivel');if(el)el.textContent=`Nível de fã (filmes + séries): ${nv.emoji} ${nv.nome} (${nv.pct}%)`}catch(e){}
  document.getElementById('nSim').textContent=c[0];
  document.getElementById('nNao').textContent=c[1];
  document.getElementById('nDuv').textContent=c[2];
