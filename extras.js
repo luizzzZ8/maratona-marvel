@@ -42,7 +42,7 @@ function ajusta(){
  Array.prototype.forEach.call(document.querySelectorAll('main'),function(m){
   var c=Array.prototype.slice.call(m.children);
   c.forEach(function(a){a.classList.remove('solto')});
-  var linhas=c.filter(function(a){return a.querySelector('.ondebox:not([hidden]),.critbox:not([hidden])')}).map(function(a){return a.offsetTop});
+  var linhas=c.filter(function(a){return a.querySelector('.ondebox:not([hidden]),.critbox:not([hidden]),.epbox:not([hidden])')}).map(function(a){return a.offsetTop});
   c.forEach(function(a){if(linhas.indexOf(a.offsetTop)>-1)a.classList.add('solto')});
  });
 }

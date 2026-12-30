@@ -32,13 +32,13 @@ function mostra(){barra.hidden=!lista();aviso.textContent=''}
 var o=new MutationObserver(mostra);todos('main').forEach(function(m){o.observe(m,{attributes:true,attributeFilter:['hidden']})});
 
 /* guardar o progresso */
-var CHAVES=['mcu-status','mcu-series-status','mcu-fora-status','mcu-criticas'];
+var CHAVES=['mcu-status','mcu-series-status','mcu-fora-status','mcu-criticas','mcu-eps'];
 function gera(){var d={};CHAVES.forEach(function(k){var v=localStorage.getItem(k);if(v)d[k]=JSON.parse(v)});return 'CM1.'+btoa(unescape(encodeURIComponent(JSON.stringify(d))))}
 function restaura(txt){
  var t=txt.replace(/\s/g,'');if(t.indexOf('CM1.')!==0)throw 0;
  var d=JSON.parse(decodeURIComponent(escape(atob(t.slice(4)))));
  var novos=CHAVES.filter(function(k){return d[k]&&typeof d[k]==='object'});if(!novos.length)throw 0;
- novos.forEach(function(k){var a=JSON.parse(localStorage.getItem(k)||'null')||(Array.isArray(d[k])?[]:{});Object.keys(d[k]).forEach(function(i){if(d[k][i])a[i]=d[k][i]});localStorage.setItem(k,JSON.stringify(a))});
+ novos.forEach(function(k){var a=JSON.parse(localStorage.getItem(k)||'null')||(Array.isArray(d[k])?[]:{});Object.keys(d[k]).forEach(function(i){if(d[k][i])a[i]=k==='mcu-eps'?Object.assign({},a[i],d[k][i]):d[k][i]});localStorage.setItem(k,JSON.stringify(a))});
 }
 function guardar(){
  abre('Guardar meu progresso','1. Copie o código e mande para você mesmo no WhatsApp. 2. No outro celular, cole aqui e toque em Restaurar. Vale para marcações e críticas, não para a conta de amigos.');

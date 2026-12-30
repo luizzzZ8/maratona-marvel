@@ -251,3 +251,10 @@ body.sofalta main>article[data-s=sim]{display:none}
 #painel{width:min(340px,92vw);max-height:88vh;overflow-y:auto;padding:16px}
 .cod{width:100%;margin:8px 0 0;padding:8px;border-radius:8px;border:1px solid #2fd47a55;background:#0c1a13;color:var(--tx);font:12px monospace;word-break:break-all}
 .cartao{width:100%;border-radius:10px}
+/* ---- episódios e horas ---- */
+.eps-b{margin:0 8px 6px;text-align:center}
+.epbox{margin:0 8px 8px;padding:8px;border-radius:10px;background:#0c1a13;font-size:.8rem;max-height:300px;overflow-y:auto}
+.ep{display:flex;gap:6px;align-items:flex-start;padding:7px 0;cursor:pointer}
+.ep input{width:18px;height:18px;flex:none;margin:0;accent-color:#2fd47a}
+.eptemp{margin:8px 0 2px;font-weight:700;color:#f2c14e}
+.horas{white-space:pre-line;font-weight:700;line-height:1.9}
