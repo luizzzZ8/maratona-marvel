@@ -219,3 +219,27 @@ article.pulsa{animation:pulsa .65s ease-in-out 4}
  .selo{font-size:.63rem;padding:1px 5px}
  .blk{padding:5px 2px}.blk b{display:inline;font-size:1.15rem;margin-right:4px}
 }
+
+/* ---- cartão aberto não estica o vizinho ---- */
+main>article.solto{align-self:start}
+/* ---- número da ordem na capa ---- */
+main>article{position:relative}
+main>article[data-n]::before{content:attr(data-n);position:absolute;top:6px;left:6px;z-index:1;min-width:26px;height:26px;padding:0 7px;border-radius:13px;background:#06100bd9;border:1px solid #2fd47a;color:#fff;font-size:.8rem;font-weight:800;line-height:24px;text-align:center;pointer-events:none}
+article[data-n] .capa>b{visibility:hidden}
+/* ---- tutorial de instalação ---- */
+#tutorial{width:min(340px,92vw);max-height:88vh;overflow-y:auto;padding:16px}
+#tutorial .agora{display:block;margin:0 0 8px;padding:11px;font-size:1rem;font-weight:700}
+.passo p{margin:14px 0 6px;text-align:left;font-size:.9rem}
+.passo p b{display:inline-block;width:22px;height:22px;margin-right:6px;border-radius:50%;background:#1d7a4d;color:#fff;text-align:center;line-height:22px;font-size:.8rem}
+.tela{padding:8px;border-radius:12px;background:#2b2a22;border:1px solid #fff2;font-size:.82rem;text-align:left}
+.tela .barra{display:flex;justify-content:space-around;align-items:center}
+.tela .barra i{width:34px;height:34px;display:grid;place-items:center;font-style:normal;font-size:1.1rem;border-radius:50%}
+.tela .linha{min-height:14px;margin:4px 0;padding:8px;border-radius:8px}
+.tela .linha:empty{min-height:8px;padding:0;margin:7px 30% 7px 8px;background:#fff2}
+.tela .app{display:flex;align-items:center;gap:8px;background:#0002}
+.tela .app img{width:26px;height:26px;border-radius:6px}.tela .app span{flex:1}
+.tela .app em{font-style:normal;font-weight:800;padding:2px 8px;border-radius:10px}
+.tela .nao{opacity:.55}.tela .nao em{color:#ff5c6c}
+.tela .alvo{outline:2px solid #ff4b5c;animation:toque 1.2s ease-in-out infinite}
+@keyframes toque{50%{outline-offset:3px;background:#ff4b5c33}}
+@media (prefers-reduced-motion:reduce){.tela .alvo{animation:none}}
