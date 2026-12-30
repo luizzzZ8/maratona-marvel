@@ -47,6 +47,7 @@ async function criaFirebase(){
  var m=await Promise.all([import(BASE+'firebase-app.js'),import(BASE+'firebase-auth.js'),import(BASE+'firebase-firestore.js')]);
  var A=m[0],Au=m[1],F=m[2];
  var app=A.initializeApp(CFG),auth=Au.getAuth(app),db=F.getFirestore(app);
+ window.FB={F:F,db:db};
  var ms=function(x){return x&&x.toMillis?x.toMillis():Date.now()};
  var perfil=function(id,x){return{uid:id,nome:x.nome,foto:x.foto||'',filmes:x.filmes||null,series:x.series||null,fora:x.fora||null,conq:x.conq||[],destaque:x.destaque||[],amigos:x.amigos||0,adm:x.adm===true,visto:x.visto&&x.visto.toMillis?x.visto.toMillis():0}};
  var o={uid:'',
@@ -367,6 +368,7 @@ async function abrirPerfil(uid){
   box.textContent='';
   box.append(linha('amdmtopo',[botao('‹ Voltar','',function(){mostraPainel(voltarPara)})]));
   var faixa=linha('pcapa',[]);box.append(faixa);
+  if(window.premioDe)premioDe(uid,box);
   if(b.capa)b.capa(uid).then(function(img){if(img){faixa.style.backgroundImage='url("'+img.replace(/["\\]/g,'')+'")';
    if(admin&&uid!==b.uid)box.append(linha('amacoes perfacoes',[botao('Apagar fundo','perigo',function(){agir(function(bb){return bb.apagarCapa(uid)}).then(function(){abrirPerfil(uid)})})]))}}).catch(function(){});
   box.append(linha('amperfilhead comcapa',[avatar(u,true),linha('aminfo',[span('amnome',u.nome),span('amtag',' '+tag(uid)),linha('amsub',[nivelTxt(u)]),linha('amsub',[u.visto?'Última vez no app: '+hoje(u.visto):'Ainda não registrou acesso'])])]));
@@ -522,6 +524,7 @@ window.aba=function(n){
  if(montado)mostraPainel(painel==='pessoas'||painel==='admin'||painel==='ranking'?painel:'geral');
 };
 window.perfilLink={
+ conecta:function(){return conecta()},
  uid:function(){return back&&back.uid},
  abre:function(uid){var m=Array.prototype.filter.call(document.querySelectorAll('#menu button'),function(x){return x.textContent.trim()==='Amigos'})[0];if(m)m.click();abrirPerfil(uid)}
 };

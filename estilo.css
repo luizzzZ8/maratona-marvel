@@ -275,3 +275,7 @@ body.soquero:not(.buscando) main>article:not(.quero){display:none}
 .perg{font-weight:800;margin:14px 0 6px}.lin{margin:4px 0;font-size:.85rem;text-align:left}
 #painel .opq{display:block;margin:8px 0;padding:12px}
 #painel .opq.certa{background:#1d7a4d;border-color:#2fd47a}#painel .opq.errada{background:#8a2430;border-color:#ff5c6c}
+/* ---- admin, aviso e medalha ---- */
+.premio{margin:8px 0;font-weight:800;color:#f2c14e;text-align:center}
+.recado{white-space:pre-line;margin:10px 0;line-height:1.5}
+.quem{display:flex;gap:6px;align-items:center;margin:6px 0;font-size:.85rem}.quem span{flex:1;text-align:left;overflow-wrap:anywhere}
