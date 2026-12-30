@@ -32,7 +32,7 @@ function mostra(){barra.hidden=!lista();aviso.textContent=''}
 var o=new MutationObserver(mostra);todos('main').forEach(function(m){o.observe(m,{attributes:true,attributeFilter:['hidden']})});
 
 /* guardar o progresso */
-var CHAVES=['mcu-status','mcu-series-status','mcu-fora-status','mcu-criticas','mcu-eps'];
+var CHAVES=['mcu-status','mcu-series-status','mcu-fora-status','mcu-criticas','mcu-eps','mcu-quero','mcu-datas'];
 function gera(){var d={};CHAVES.forEach(function(k){var v=localStorage.getItem(k);if(v)d[k]=JSON.parse(v)});return 'CM1.'+btoa(unescape(encodeURIComponent(JSON.stringify(d))))}
 function restaura(txt){
  var t=txt.replace(/\s/g,'');if(t.indexOf('CM1.')!==0)throw 0;

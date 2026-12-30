@@ -8,7 +8,7 @@ function arruma(){
  pend=0;
  mains.forEach(function(m){
   if(m.hidden)return;
-  var c=Array.prototype.filter.call(m.children,function(a){return a.offsetParent});
+  var c=Array.prototype.filter.call(m.children,function(a){return a.offsetParent});c.sort(function(a,b){return (+a.style.order||0)-(+b.style.order||0)});
   var aberto=c.some(function(a){return a.querySelector('.ondebox:not([hidden]),.critbox:not([hidden]),.epbox:not([hidden])')});
   m.classList.toggle('domino',aberto);
   if(!aberto){Array.prototype.forEach.call(m.children,function(a){a.style.gridRow=a.style.gridColumn=''});return}
