@@ -55,4 +55,21 @@ if(p&&/^[A-Za-z0-9_-]{6,128}$/.test(p)){
   history.replaceState(null,'',location.pathname);perfilLink.abre(p);
  },400);
 }
+
+/* ---- fechar uma janela volta para o mesmo lugar ---- */
+var menuEl=document.getElementById('menu'),botaoMenu=document.getElementById('menuBtn');
+Array.prototype.forEach.call(document.querySelectorAll('dialog'),function(d){
+ var y=0,peloMenu=false,rolagem=0,aberta=d.open;
+ d.addEventListener('click',function(e){e.stopPropagation()});
+ new MutationObserver(function(){
+  if(d.open===aberta)return;aberta=d.open;
+  if(aberta){y=scrollY;peloMenu=!menuEl.hidden;rolagem=menuEl.scrollTop;return}
+  var volta=function(){
+   if(document.querySelector('dialog[open]'))return;
+   if(peloMenu){menuEl.hidden=false;botaoMenu.setAttribute('aria-expanded','true');menuEl.scrollTop=rolagem}
+   scrollTo({top:y,behavior:'instant'});
+  };
+  volta();requestAnimationFrame(volta);
+ }).observe(d,{attributes:true,attributeFilter:['open']});
+});
 })();
