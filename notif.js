@@ -33,4 +33,19 @@ function tela(){
  fim();
 }
 menu.prepend(bt('🔔 Notificações','mitem',tela));
+
+/* convite: depois da abertura, só para quem não ativou; "Agora não" volta em 7 dias */
+var calmo=0,espera=setInterval(function(){
+ if(falhou){clearInterval(espera);return}
+ var livre=os&&!document.getElementById('jv-intro')&&!document.getElementById('intro')&&!document.querySelector('dialog[open]')&&document.getElementById('menu').hidden;
+ calmo=livre?calmo+1:0;if(calmo<3)return;
+ clearInterval(espera);
+ if(!os.Notifications.isPushSupported()||ligada()||(window.Notification&&Notification.permission==='denied'))return;
+ if(Date.now()-(+localStorage.getItem('mcu-convite')||0)<7*864e5)return;
+ localStorage.setItem('mcu-convite',Date.now());
+ tela();
+ dlg.querySelector('.ptitulo').textContent='🔔 Ative as notificações';
+ dlg.querySelector('.recado').textContent='Tenha uma experiência melhor: saiba das estreias e dos avisos importantes.\n\n🤝 Prometemos não encher o saco. Só o administrador envia, poucas vezes, quando for aviso importante ou urgente.';
+ dlg.querySelector('.pfechar').textContent='Agora não';
+},600);
 })();
