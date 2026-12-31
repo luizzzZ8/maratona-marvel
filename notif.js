@@ -6,7 +6,7 @@ function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null
 function bt(x,c,f){var b=el('div',c,x);b.setAttribute('role','button');b.tabIndex=0;b.onclick=f;b.onkeydown=function(e){if(e.key==='Enter')b.click()};return b}
 window.OneSignalDeferred=window.OneSignalDeferred||[];
 OneSignalDeferred.push(function(O){
- return O.init({appId:APP,serviceWorkerPath:'maratona-marvel/OneSignalSDKWorker.js',serviceWorkerParam:{scope:'/maratona-marvel/push/'}}).then(function(){os=O}).catch(function(){falhou=true});
+ return O.init({appId:APP,serviceWorkerPath:'maratona-marvel/OneSignalSDKWorker.js',serviceWorkerParam:{scope:'/maratona-marvel/push/'},welcomeNotification:{title:'Cronomarvel',message:'Pronto! Você vai receber as novidades da maratona. 🍿'}}).then(function(){os=O}).catch(function(){falhou=true});
 });
 var s=el('script');s.src='https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js';s.defer=true;s.onerror=function(){falhou=true};document.head.appendChild(s);
 
@@ -24,9 +24,9 @@ function tela(){
   msg.textContent='Receba avisos de estreias e novidades, mesmo com o app fechado.\nToque em "Ativar" e depois em "Permitir".';
   dlg.appendChild(bt('🔔 Ativar','cbtn ok',function(){
    msg.textContent='Aguardando sua resposta...';
-   Promise.resolve(os.Notifications.requestPermission()).then(function(){
-    if(!os.Notifications.permission){msg.textContent='A permissão está bloqueada. No Chrome, abra as configurações do site e libere "Notificações".';return}
-    return Promise.resolve(os.User.PushSubscription.optIn()).then(tela);
+   Promise.resolve(os.User.PushSubscription.optIn()).then(function(){
+    if(!os.Notifications.permission){msg.textContent='A permissão não foi liberada. No Chrome, abra as configurações do site e libere "Notificações".';return}
+    tela();
    }).catch(function(){msg.textContent='Não deu certo. Tente de novo.'});
   }));
  }
