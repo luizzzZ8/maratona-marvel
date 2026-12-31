@@ -1,0 +1,36 @@
+(function(){
+'use strict';
+var APP='cd83c36b-a220-4883-adde-5b5ed7bd9efd',dlg=document.getElementById('painel'),menu=document.getElementById('menuExtra'),os=null,falhou=false;
+if(!dlg||!menu)return;
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+function bt(x,c,f){var b=el('div',c,x);b.setAttribute('role','button');b.tabIndex=0;b.onclick=f;b.onkeydown=function(e){if(e.key==='Enter')b.click()};return b}
+window.OneSignalDeferred=window.OneSignalDeferred||[];
+OneSignalDeferred.push(function(O){
+ return O.init({appId:APP,serviceWorkerPath:'maratona-marvel/OneSignalSDKWorker.js',serviceWorkerParam:{scope:'/maratona-marvel/push/'}}).then(function(){os=O}).catch(function(){falhou=true});
+});
+var s=el('script');s.src='https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js';s.defer=true;s.onerror=function(){falhou=true};document.head.appendChild(s);
+
+function ligada(){return !!(os&&os.Notifications.permission&&os.User.PushSubscription.optedIn)}
+function tela(){
+ dlg.textContent='';dlg.appendChild(el('p','ptitulo','Notificações'));
+ var msg=el('p','recado');dlg.appendChild(msg);
+ function fim(){dlg.appendChild(bt('Fechar','cbtn pfechar',function(){dlg.close()}));if(!dlg.open)dlg.showModal()}
+ if(!os){msg.textContent=falhou?'Não consegui ligar as notificações neste aparelho ou navegador. Confira a internet e abra o app de novo.':'Ainda carregando. Feche e toque de novo em alguns segundos.';return fim()}
+ if(!os.Notifications.isPushSupported()){msg.textContent='Este navegador não aceita notificações. No iPhone, primeiro adicione o app à Tela de Início.';return fim()}
+ if(ligada()){
+  msg.textContent='✅ As notificações estão ativadas neste aparelho.';
+  dlg.appendChild(bt('Desativar','cbtn',function(){Promise.resolve(os.User.PushSubscription.optOut()).then(tela)}));
+ }else{
+  msg.textContent='Receba avisos de estreias e novidades, mesmo com o app fechado.\nToque em "Ativar" e depois em "Permitir".';
+  dlg.appendChild(bt('🔔 Ativar','cbtn ok',function(){
+   msg.textContent='Aguardando sua resposta...';
+   Promise.resolve(os.Notifications.requestPermission()).then(function(){
+    if(!os.Notifications.permission){msg.textContent='A permissão está bloqueada. No Chrome, abra as configurações do site e libere "Notificações".';return}
+    return Promise.resolve(os.User.PushSubscription.optIn()).then(tela);
+   }).catch(function(){msg.textContent='Não deu certo. Tente de novo.'});
+  }));
+ }
+ fim();
+}
+menu.prepend(bt('🔔 Notificações','mitem',tela));
+})();
