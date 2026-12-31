@@ -279,3 +279,7 @@ body.soquero:not(.buscando) main>article:not(.quero){display:none}
 .premio{margin:8px 0;font-weight:800;color:#f2c14e;text-align:center}
 .recado{white-space:pre-line;margin:10px 0;line-height:1.5}
 .quem{display:flex;gap:6px;align-items:center;margin:6px 0;font-size:.85rem}.quem span{flex:1;text-align:left;overflow-wrap:anywhere}
+/* ---- menu entra deslizando ---- */
+#menu:not([hidden]){animation:entra .22s ease-out}
+@keyframes entra{from{transform:translateX(-100%)}}
+@media (prefers-reduced-motion:reduce){#menu:not([hidden]){animation:none}}
