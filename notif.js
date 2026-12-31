@@ -21,7 +21,7 @@ function tela(){
   msg.textContent='✅ As notificações estão ativadas neste aparelho.';
   dlg.appendChild(bt('Desativar','cbtn',function(){Promise.resolve(os.User.PushSubscription.optOut()).then(tela)}));
  }else{
-  msg.textContent='Receba avisos de estreias e novidades, mesmo com o app fechado.\nToque em "Ativar" e depois em "Permitir".';
+  msg.textContent='Receba estreias e avisos importantes, mesmo com o app fechado.\n\n🤝 Pode ficar tranquilo: não vamos incomodar. Só o administrador envia, poucas vezes, quando for importante. Você pode desativar quando quiser.\n\nToque em "Ativar" e depois em "Permitir".';
   dlg.appendChild(bt('🔔 Ativar','cbtn ok',function(){
    msg.textContent='Aguardando sua resposta...';
    Promise.resolve(os.User.PushSubscription.optIn()).then(function(){
@@ -45,7 +45,7 @@ var calmo=0,espera=setInterval(function(){
  localStorage.setItem('mcu-convite',Date.now());
  tela();
  dlg.querySelector('.ptitulo').textContent='🔔 Ative as notificações';
- dlg.querySelector('.recado').textContent='Tenha uma experiência melhor: saiba das estreias e dos avisos importantes.\n\n🤝 Prometemos não encher o saco. Só o administrador envia, poucas vezes, quando for aviso importante ou urgente.';
+ dlg.querySelector('.recado').textContent='Receba estreias e avisos importantes, mesmo com o app fechado.\n\n🤝 Pode ficar tranquilo: não vamos incomodar. Só o administrador envia, poucas vezes, quando for importante. Você pode desativar quando quiser.';
  dlg.querySelector('.pfechar').textContent='Agora não';
 },600);
 })();
